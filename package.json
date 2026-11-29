@@ -11,8 +11,7 @@
       "./extensions",
       "./node_modules/pi-web-access/dist",
       "./node_modules/pi-open-tui/extensions/open-tui/index.ts",
-      "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
-      "./node_modules/@onkernel/browser-loop/src/pi-extension/index.ts"
+      "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts"
     ],
     "skills": [
       "./skills"
@@ -20,13 +19,11 @@
   },
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
-    "@onkernel/browser-loop": "0.12.1",
     "pi-open-tui": "0.3.14",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
     "@juicesharp/rpiv-ask-user-question",
-    "@onkernel/browser-loop",
     "pi-open-tui",
     "pi-web-access"
   ],
