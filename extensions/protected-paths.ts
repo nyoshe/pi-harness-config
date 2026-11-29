@@ -4,7 +4,7 @@
  * example of the same name.
  *
  * This only guards the write and edit tools. A bash command can still modify
- * these paths; permission-gate covers the destructive ones.
+ * these paths.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";

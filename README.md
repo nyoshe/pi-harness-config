@@ -44,7 +44,6 @@ the store. Whether the guards below are loaded, and how they are enforced, is up
 
 | Path | Provides |
 |---|---|
-| `extensions/permission-gate.ts` | Asks before dangerous bash (rm -rf, sudo, force push, `nixos-rebuild switch`, GC); blocks when headless |
 | `extensions/protected-paths.ts` | Blocks write/edit on secrets, `.git/`, `flake.lock`, `hardware-configuration.nix` (bash is not covered) |
 | `extensions/todo.ts` | `todo` tool and `/todos` command: a task list the model keeps |
 | `@juicesharp/rpiv-ask-user-question` (bundled) | `ask_user_question` tool: a tabbed question dialog the model opens instead of guessing |
@@ -52,7 +51,7 @@ the store. Whether the guards below are loaded, and how they are enforced, is up
 | `extensions/append-system.ts` | Appends `system/append.md` (working style, harness setup, NixOS environment notes) to the system prompt |
 
 `todo` and `git-checkpoint` are copied unchanged from Pi's bundled examples;
-`permission-gate` and `protected-paths` are adapted from them.
+`protected-paths` is adapted from Pi's example of the same name.
 
 Pi's built-in compaction already summarizes with the active model. The bundled
 `custom-compaction.ts` example is hard-wired to Gemini Flash, so it is not included.
