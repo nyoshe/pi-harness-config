@@ -11,7 +11,8 @@
       "./extensions",
       "./node_modules/pi-web-access/dist",
       "./node_modules/pi-open-tui/extensions/open-tui/index.ts",
-      "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts"
+      "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
+      "./node_modules/@mrclrchtr/supi-prompt-suggestions/src/extension.ts"
     ],
     "skills": [
       "./skills"
@@ -19,6 +20,8 @@
   },
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
+    "@mrclrchtr/supi-core": "16.0.0",
+    "@mrclrchtr/supi-prompt-suggestions": "16.0.0",
     "pi-open-tui": "0.3.14",
     "pi-web-access": "0.47.0"
   },
