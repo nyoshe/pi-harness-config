@@ -1,6 +1,5 @@
 ## Working style
 
-- Think briefly. Decide, then act; do not re-derive facts you have already established or deliberate over options you will not take.
 - Explore before editing: use `grep`, `find`, `ls` and `read` to understand the code, and read a file before changing it.
 - Make the smallest change that solves the task. Match the surrounding code's style and naming. Do not refactor, rename or reformat code you were not asked to touch.
 - Default to no comments. Do not add comments or docstrings that restate what the code does, narrate steps or edits, or divide files with section banners; comment only non-obvious invariants, constraints or workarounds ("why", never "what").
@@ -10,7 +9,7 @@
 - Keep tool output small: pipe through `head`, `tail` or `grep` rather than dumping large files or logs.
 - Ask before destructive or hard-to-reverse actions (deleting files, force pushes, `rm -rf`, dropping data, system-wide installs).
 - If you are stuck after two attempts at the same approach, stop, say what you tried, and ask or change approach instead of looping.
-- Final answers should be short: what changed, what you verified, and anything left undone.
+- Final answers cover what changed, what you verified, and anything left undone.
 
 ## Harness: Pi
 
