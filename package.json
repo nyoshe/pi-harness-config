@@ -1,6 +1,6 @@
 {
   "name": "pi-harness-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personal Pi harness config: tools and skills for local-model coding sessions",
   "keywords": [
     "pi-package"

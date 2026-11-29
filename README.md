@@ -40,7 +40,7 @@ or Markdown prompt templates in `prompts/`. Pi discovers them by convention.
 | `extensions/todo.ts` | `todo` tool and `/todos` command: a task list the model keeps |
 | `@juicesharp/rpiv-ask-user-question` (bundled) | `ask_user_question` tool: a tabbed question dialog the model opens instead of guessing |
 | `extensions/git-checkpoint.ts` | Git stash checkpoint each turn so `/fork` can restore code |
-| `extensions/append-system.ts` | Appends `system/append.md` (working style, NixOS environment notes) to the system prompt |
+| `extensions/append-system.ts` | Appends `system/append.md` (working style, harness setup, NixOS environment notes) to the system prompt |
 
 `todo` and `git-checkpoint` are copied unchanged from Pi's bundled examples;
 `permission-gate` and `protected-paths` are adapted from them.
