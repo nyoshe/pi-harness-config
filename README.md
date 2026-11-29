@@ -32,6 +32,14 @@ to `~/.pi/agent/settings.json`.
 Drop a TypeScript extension in `extensions/`, a skill directory (with `SKILL.md`) in `skills/`,
 or Markdown prompt templates in `prompts/`. Pi discovers them by convention.
 
+## Home Manager module
+
+`homeManagerModules.default` adds the package to `~/.pi/agent/settings.json`
+(`programs.pi.harness.enable`). `programs.pi.harness.excludedExtensions` lists extensions from
+`extensions/` (names without `.ts`) that Pi should skip, using Pi's package filter; the files stay in
+the store. Whether the guards below are loaded, and how they are enforced, is up to the consumer
+(the nixos config loads `protected-paths` itself so Pi cannot unload it).
+
 ## Guards and helpers
 
 | Path | Provides |
