@@ -7,12 +7,12 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 | Path | Provides |
 |---|---|
 | `extensions/nix.ts` | Tools `nix_eval`, `nix_build`, `nix_flake_check`, `nix_search` |
+| `extensions/llama-swap.ts` | `llama-swap` provider with live model discovery; reads reasoning and thinking format from the router's model `metadata` (`meta.llamaswap` in `/v1/models`). Adapted from `@sidshaytay/pi-llama-swap`; configured in the `llama-swap` section of `~/.pi/agent/settings.json` |
 | `skills/nix/SKILL.md` | Nix/NixOS/Home Manager workflow guidance |
 | `skills/nix-search/SKILL.md` | Look up packages, command providers and options with `nh search` |
 
 `pi-web-access` (web search and page fetch), `pi-open-tui` (TUI polish),
 `@juicesharp/rpiv-ask-user-question` (structured question dialog, replaces the old `question` tool),
-`@danielmeneses/pi-llama-swap` (llama-swap provider with live model discovery, configured in `~/.pi/agent/pi-llama-swap.json`) and
 `@onkernel/browser-loop` (browser tools backed by Kernel browsers)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
