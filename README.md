@@ -11,12 +11,12 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 | `skills/nix/SKILL.md` | Nix/NixOS/Home Manager workflow guidance |
 | `skills/nix-search/SKILL.md` | Look up packages, command providers and options with `nh search` |
 
-`pi-web-access` (web search and page fetch), `pi-open-tui` (TUI polish),
+`pi-web-access` (web search and page fetch), `pi-open-tui` (TUI polish; fullscreen code blocks get a frame and a copy button),
 `@juicesharp/rpiv-ask-user-question` (structured question dialog, replaces the old `question` tool),
 `pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
-`pi-open-tui` stays on 0.3.14: 0.4.x needs pi-tui >= 1.2 (0.4.3+ needs >= 1.5) and crashes the settings menu on Pi 1.1.0.
+`pi-open-tui` 0.4.x needs Pi >= 1.5.0 (0.3.14 was pinned while Pi was 1.1.0, where 0.4.x crashed the settings menu); it adds the code-block frames and copy buttons.
 
 ## Install
 

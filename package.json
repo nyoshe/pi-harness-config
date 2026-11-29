@@ -21,7 +21,7 @@
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "pi-next-prompt": "0.1.4",
-    "pi-open-tui": "0.3.14",
+    "pi-open-tui": "0.4.7",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
