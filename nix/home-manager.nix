@@ -45,6 +45,11 @@ in
       message = "programs.pi.harness.excludedExtensions: there is no extensions/${e}.ts in pi-harness-config";
     }) cfg.excludedExtensions;
 
+    # Link system/append.md into Pi's agent dir so it lives in Pi's base system prompt
+    # rather than a per-run before_agent_start override (which gets cleared before
+    # agent_settled and busts the KV cache for post-turn extensions like next-prompt).
+    home.file.".pi/agent/APPEND_SYSTEM.md".source = "${cfg.package}/system/append.md";
+
     # settings.json is Pi-owned (it also holds model and thinking choices), so merge
     # instead of replacing the file. This module owns every extension entry in it: older git:,
     # npm: and store-path entries for this package, any `npm:` entry for a bundled package (with

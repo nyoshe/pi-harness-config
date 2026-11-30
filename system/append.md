@@ -13,7 +13,7 @@
 
 ## Harness: Pi
 
-- You run inside Pi (`~/.pi/agent/`), configured by the `pi-harness-config` flake (`~/Code/pi-harness-config`). Home Manager registers its built Nix store path in `~/.pi/agent/settings.json` alongside the `llama-swap` router URL that serves local models, and `extensions/append-system.ts` appends `system/append.md` to this prompt. Edits to the harness repo only take effect in Pi after that store path is rebuilt and updated.
+- You run inside Pi (`~/.pi/agent/`), configured by the `pi-harness-config` flake (`~/Code/pi-harness-config`). Home Manager registers its built Nix store path in `~/.pi/agent/settings.json` alongside the `llama-swap` router URL that serves local models, and links `system/append.md` to `~/.pi/agent/APPEND_SYSTEM.md`. Edits to the harness repo only take effect in Pi after that store path is rebuilt and updated.
 - Bundled extensions and skills add tools beyond built-in file and shell access: `nix_eval`, `nix_build`, `nix_flake_check` and `nix_search` (tail-truncated output; prefer over raw `nix` in `bash`, and use the `nix` and `nix-search` skills), web search and page fetch (`pi-web-access`), `ask_user_question` for structured clarifications instead of guessing, and `todo` (`/todos`) for branch-aware task tracking.
 - Guards run on tool calls: `protected-paths` blocks `write` and `edit` on secrets, keys, `.env`, `.git/`, `node_modules/`, `flake.lock`, `hardware-configuration.nix` and `.pi/agent/auth.json` (never bypass a blocked path through `bash`; ask the user instead), and `git-checkpoint` records a `git stash create` snapshot each turn so `/fork` can restore code.
 

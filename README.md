@@ -50,7 +50,7 @@ the store. Whether the guards below are loaded, and how they are enforced, is up
 | `extensions/todo.ts` | `todo` tool and `/todos` command: a task list the model keeps |
 | `@juicesharp/rpiv-ask-user-question` (bundled) | `ask_user_question` tool: a tabbed question dialog the model opens instead of guessing |
 | `extensions/git-checkpoint.ts` | Git stash checkpoint each turn so `/fork` can restore code |
-| `extensions/append-system.ts` | Appends `system/append.md` (working style, harness setup, NixOS environment notes) to the system prompt |
+| `system/append.md` | Shared system prompt guidance (working style, harness setup, NixOS environment notes), linked to `~/.pi/agent/APPEND_SYSTEM.md` by the Home Manager module |
 
 `todo` and `git-checkpoint` are copied unchanged from Pi's bundled examples;
 `protected-paths` is adapted from Pi's example of the same name.
