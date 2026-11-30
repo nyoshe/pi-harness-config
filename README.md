@@ -17,7 +17,8 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `pi-simplify` (`/simplify` reviews recently changed code for clarity and maintainability),
 `pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings),
 `pi-agent-browser-native` (native `agent_browser` tool for browser automation; it shells out to a separate
-`agent-browser` CLI that must be on `PATH` — see *Browser* below)
+`agent-browser` CLI that must be on `PATH` — see *Browser* below),
+`pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
 `pi-open-tui` 0.4.x needs Pi >= 1.5.0 (0.3.14 was pinned while Pi was 1.1.0, where 0.4.x crashed the settings menu); it adds the code-block frames and copy buttons.
