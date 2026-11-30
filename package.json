@@ -13,7 +13,8 @@
       "./node_modules/pi-open-tui/extensions/open-tui/index.ts",
       "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
       "./node_modules/pi-next-prompt/extensions/next-prompt.ts",
-      "./node_modules/@tintinweb/pi-subagents/src/index.ts"
+      "./node_modules/@tintinweb/pi-subagents/src/index.ts",
+      "./node_modules/pi-simplify/dist/index.js"
     ],
     "skills": [
       "./skills",
@@ -25,6 +26,7 @@
     "@tintinweb/pi-subagents": "0.26.3",
     "pi-next-prompt": "0.1.4",
     "pi-open-tui": "0.4.7",
+    "pi-simplify": "0.2.3",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
@@ -32,6 +34,7 @@
     "@tintinweb/pi-subagents",
     "pi-next-prompt",
     "pi-open-tui",
+    "pi-simplify",
     "pi-web-access"
   ],
   "peerDependencies": {
