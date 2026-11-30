@@ -16,11 +16,13 @@
       "./node_modules/@tintinweb/pi-subagents/src/index.ts",
       "./node_modules/pi-simplify/dist/index.js",
       "./node_modules/pi-agent-browser-native/dist/extensions/agent-browser/index.js",
-      "./node_modules/pi-async/extensions/index.ts"
+      "./node_modules/pi-async/extensions/index.ts",
+      "./node_modules/pi-lens/dist/index.js"
     ],
     "skills": [
       "./skills",
-      "./node_modules/@tintinweb/pi-subagents/skills"
+      "./node_modules/@tintinweb/pi-subagents/skills",
+      "./node_modules/pi-lens/skills"
     ]
   },
   "dependencies": {
@@ -28,6 +30,7 @@
     "@tintinweb/pi-subagents": "0.26.3",
     "pi-agent-browser-native": "0.9.47",
     "pi-async": "0.5.4",
+    "pi-lens": "4.5.3",
     "pi-next-prompt": "0.1.4",
     "pi-open-tui": "0.4.7",
     "pi-simplify": "0.2.3",
@@ -38,6 +41,7 @@
     "@tintinweb/pi-subagents",
     "pi-agent-browser-native",
     "pi-async",
+    "pi-lens",
     "pi-next-prompt",
     "pi-open-tui",
     "pi-simplify",
