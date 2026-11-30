@@ -7,6 +7,13 @@
 }:
 let
   cfg = config.programs.pi.harness;
+
+  # npm packages this package bundles (its dependencies). A separate `npm:<name>` entry for any
+  # of them is dropped from settings.json, since the store path already provides it and a
+  # duplicate makes every extension fail with "Tool ... conflicts".
+  bundledPackages = lib.attrNames (
+    (builtins.fromJSON (builtins.readFile (inputs.self + "/package.json"))).dependencies or { }
+  );
 in
 {
   options.programs.pi.harness = {
@@ -39,9 +46,11 @@ in
     }) cfg.excludedExtensions;
 
     # settings.json is Pi-owned (it also holds model and thinking choices), so merge
-    # instead of replacing the file. Older git: and npm: entries for this package and
-    # for pi-web-access are dropped, since the store path now provides both. With excluded
-    # extensions the entry is an object carrying Pi's `extensions` filter, otherwise a plain path.
+    # instead of replacing the file. This module owns every extension entry in it: older git:,
+    # npm: and store-path entries for this package, any `npm:` entry for a bundled package (with
+    # or without a version suffix) and any pi-llama-swap entry (the harness registers that
+    # provider) are dropped, since the store path provides them. With excluded extensions the
+    # entry is an object carrying Pi's `extensions` filter, otherwise a plain path.
     home.activation.piHarnessPackage = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       settings="$HOME/.pi/agent/settings.json"
       run mkdir -p "$(dirname "$settings")"
@@ -49,13 +58,18 @@ in
       tmp="$(mktemp)"
       ${lib.getExe pkgs.jq} \
         --arg pkg ${lib.escapeShellArg "${cfg.package}"} \
+        --argjson bundled ${lib.escapeShellArg (builtins.toJSON bundledPackages)} \
         --argjson excluded ${
           lib.escapeShellArg (
             builtins.toJSON (map (e: "!extensions/${e}.ts") (lib.unique cfg.excludedExtensions))
           )
         } \
         'def src: if type == "string" then . else (.source // "") end;
-         .packages = (((.packages // []) | map(select(src | test("pi-harness-config|pi-web-access") | not)))
+         def npmname: src | if startswith("npm:") then sub("^npm:"; "") | sub("@[^@/]*$"; "") else null end;
+         .packages = (((.packages // []) | map(select(
+             (src | test("pi-harness-config|pi-web-access|pi-llama-swap") | not)
+             and (npmname as $n | $n == null or ($bundled | index($n)) == null)
+           )))
            + [if ($excluded | length) == 0 then $pkg else {source: $pkg, extensions: $excluded} end])' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
