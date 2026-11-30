@@ -13,6 +13,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 
 `pi-web-access` (web search and page fetch), `pi-open-tui` (TUI polish; fullscreen code blocks get a frame and a copy button),
 `@juicesharp/rpiv-ask-user-question` (structured question dialog, replaces the old `question` tool),
+`@tintinweb/pi-subagents` (subagents: parallel background agents, live widget, custom agent types, workflows),
 `pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.

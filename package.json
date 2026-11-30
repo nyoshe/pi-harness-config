@@ -12,20 +12,24 @@
       "./node_modules/pi-web-access/dist",
       "./node_modules/pi-open-tui/extensions/open-tui/index.ts",
       "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
-      "./node_modules/pi-next-prompt/extensions/next-prompt.ts"
+      "./node_modules/pi-next-prompt/extensions/next-prompt.ts",
+      "./node_modules/@tintinweb/pi-subagents/src/index.ts"
     ],
     "skills": [
-      "./skills"
+      "./skills",
+      "./node_modules/@tintinweb/pi-subagents/skills"
     ]
   },
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
+    "@tintinweb/pi-subagents": "0.26.3",
     "pi-next-prompt": "0.1.4",
     "pi-open-tui": "0.4.7",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
     "@juicesharp/rpiv-ask-user-question",
+    "@tintinweb/pi-subagents",
     "pi-next-prompt",
     "pi-open-tui",
     "pi-web-access"
