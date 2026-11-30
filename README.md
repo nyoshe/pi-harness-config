@@ -15,7 +15,9 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `@juicesharp/rpiv-ask-user-question` (structured question dialog, replaces the old `question` tool),
 `@tintinweb/pi-subagents` (subagents: parallel background agents, live widget, custom agent types, workflows),
 `pi-simplify` (`/simplify` reviews recently changed code for clarity and maintainability),
-`pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings)
+`pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings),
+`pi-agent-browser-native` (native `agent_browser` tool for browser automation; it shells out to a separate
+`agent-browser` CLI that must be on `PATH` — see *Browser* below)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
 `pi-open-tui` 0.4.x needs Pi >= 1.5.0 (0.3.14 was pinned while Pi was 1.1.0, where 0.4.x crashed the settings menu); it adds the code-block frames and copy buttons.
@@ -33,6 +35,14 @@ to `~/.pi/agent/settings.json`.
 
 Drop a TypeScript extension in `extensions/`, a skill directory (with `SKILL.md`) in `skills/`,
 or Markdown prompt templates in `prompts/`. Pi discovers them by convention.
+
+## Browser
+
+`pi-agent-browser-native` adds the `agent_browser` tool but does not bundle `agent-browser` itself: upstream
+keeps that CLI an external dependency, so it has to be on `PATH` (nixpkgs ships `agent-browser`; the pinned
+extension expects 0.45.0 or newer and reports an unsupported version otherwise, which the package's own
+`pi-agent-browser-doctor` script checks). It also declares Node `^24.22.3 || >=26.13.1`, so npm warns on
+this store's Node 24.22.2.
 
 ## Home Manager module
 
