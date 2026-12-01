@@ -17,15 +17,21 @@
       "./node_modules/pi-simplify/dist/index.js",
       "./node_modules/pi-agent-browser-native/dist/extensions/agent-browser/index.js",
       "./node_modules/pi-async/extensions/index.ts",
-      "./node_modules/pi-lens/dist/index.js"
+      "./node_modules/pi-lens/dist/index.js",
+      "./node_modules/@companion-ai/feynman/extensions/research-tools.ts"
     ],
     "skills": [
       "./skills",
       "./node_modules/@tintinweb/pi-subagents/skills",
-      "./node_modules/pi-lens/skills"
+      "./node_modules/pi-lens/skills",
+      "./node_modules/@companion-ai/feynman/skills"
+    ],
+    "prompts": [
+      "./node_modules/@companion-ai/feynman/prompts"
     ]
   },
   "dependencies": {
+    "@companion-ai/feynman": "0.5.75",
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@tintinweb/pi-subagents": "0.26.3",
     "pi-agent-browser-native": "0.9.47",
@@ -37,6 +43,7 @@
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
+    "@companion-ai/feynman",
     "@juicesharp/rpiv-ask-user-question",
     "@tintinweb/pi-subagents",
     "pi-agent-browser-native",
