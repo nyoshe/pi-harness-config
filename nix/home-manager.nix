@@ -32,7 +32,6 @@ in
         pyright
         ruff
         typescript-language-server
-        typescript
         nixd
         vscode-langservers-extracted
         bash-language-server
@@ -42,7 +41,8 @@ in
       description = ''
         Language servers put on PATH for pi-lens. It finds them there and skips its own download,
         which fetches prebuilt binaries that do not run on NixOS without nix-ld. clangd is not
-        listed; install it separately.
+        listed; install it separately. Do not add `typescript`: nixpkgs ships 7.x with no
+        tsserver.js, and a `tsc` on PATH stops pi-lens from installing the classic compiler.
       '';
     };
 
