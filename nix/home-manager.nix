@@ -26,6 +26,26 @@ in
       description = "The harness package. Pi loads it from this store path, pinned by the flake lock.";
     };
 
+    lspServers = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = with pkgs; [
+        pyright
+        ruff
+        typescript-language-server
+        typescript
+        nixd
+        vscode-langservers-extracted
+        bash-language-server
+        yaml-language-server
+      ];
+      defaultText = lib.literalExpression "[ pyright ruff typescript-language-server nixd … ]";
+      description = ''
+        Language servers put on PATH for pi-lens. It finds them there and skips its own download,
+        which fetches prebuilt binaries that do not run on NixOS without nix-ld. clangd is not
+        listed; install it separately.
+      '';
+    };
+
     excludedExtensions = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -44,6 +64,8 @@ in
       assertion = builtins.pathExists (inputs.self + "/extensions/${e}.ts");
       message = "programs.pi.harness.excludedExtensions: there is no extensions/${e}.ts in pi-harness-config";
     }) cfg.excludedExtensions;
+
+    home.packages = cfg.lspServers;
 
     # Link system/append.md into Pi's agent dir so it lives in Pi's base system prompt
     # rather than a per-run before_agent_start override (which gets cleared before
