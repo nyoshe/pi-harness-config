@@ -34,7 +34,7 @@
             installPhase = ''
               runHook preInstall
               mkdir -p $out
-              cp -r package.json extensions skills system node_modules $out/
+              cp -r package.json agents extensions skills system node_modules $out/
               runHook postInstall
             '';
           };

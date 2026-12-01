@@ -28,7 +28,12 @@
     ],
     "prompts": [
       "./node_modules/@companion-ai/feynman/prompts"
-    ]
+    ],
+    "subagents": {
+      "agents": [
+        "./agents"
+      ]
+    }
   },
   "dependencies": {
     "@companion-ai/feynman": "0.5.75",
