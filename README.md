@@ -8,6 +8,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 |---|---|
 | `extensions/nix.ts` | Tools `nix_eval`, `nix_build`, `nix_flake_check`, `nix_search` |
 | `extensions/llama-swap.ts` | `llama-swap` provider with live model discovery; reads reasoning and thinking format from the router's model `metadata` (`meta.llamaswap` in `/v1/models`). Adapted from `@sidshaytay/pi-llama-swap`; configured in the `llama-swap` section of `~/.pi/agent/settings.json` |
+| `extensions/scholar-search/` | Tool `scholar_search`: Semantic Scholar and OpenAlex literature search, each falling back to the other when rate-limited. Adapted from Feynman's science database tool (MIT, `LICENSE-feynman`); `SEMANTIC_SCHOLAR_API_KEY` avoids the shared pool's rate limits |
 | `skills/nix/SKILL.md` | Nix/NixOS/Home Manager workflow guidance |
 | `skills/nix-search/SKILL.md` | Look up packages, command providers and options with `nh search` |
 
@@ -20,7 +21,6 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `agent-browser` CLI that must be on `PATH` — see *Browser* below),
 `pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only),
 `pi-lens` (real-time code feedback: LSP diagnostics, linters, formatters, type checks and ast-grep structural analysis after edits; its `ast-grep` CLI binary is a generic-Linux executable and needs `nix-ld` or a patched binary on NixOS, the in-process `@ast-grep/napi` works),
-`@companion-ai/feynman` (research agent: its `research-tools` extension, skills and prompts; its own `pi-subagents` and `pi-web-access` are not loaded, since this package already bundles those, and its PostHog telemetry stays off outside the Feynman CLI, which is what supplies the key; it also replaces Pi's header and `/help`)
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
 `pi-open-tui` 0.4.x needs Pi >= 1.5.0 (0.3.14 was pinned while Pi was 1.1.0, where 0.4.x crashed the settings menu); it adds the code-block frames and copy buttons.
