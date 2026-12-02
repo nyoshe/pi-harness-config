@@ -7,7 +7,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 | Path | Provides |
 |---|---|
 | `extensions/nix.ts` | Tools `nix_eval`, `nix_build`, `nix_flake_check`, `nix_search` |
-| `extensions/llama-swap.ts` | `llama-swap` provider with live model discovery; reads reasoning and thinking format from the router's model `metadata` (`meta.llamaswap` in `/v1/models`). Adapted from `@sidshaytay/pi-llama-swap`; configured in the `llama-swap` section of `~/.pi/agent/settings.json` |
+| `extensions/llama-swap.ts` | `llama-swap` provider with live model discovery; reads reasoning and thinking format from the router's model `metadata` (`meta.llamaswap` in `/v1/models`). A model whose `metadata` names a `provider` is listed under a Pi provider of that name (one per backend), so provider-grouped pickers group by backend; `"groupProviders": false` in the `llama-swap` settings (or `LLAMA_SWAP_GROUP_PROVIDERS=0`) keeps them all under `llama-swap`. Adapted from `@sidshaytay/pi-llama-swap`; configured in the `llama-swap` section of `~/.pi/agent/settings.json` |
 | `extensions/scholar-search/` | Tool `scholar_search`: Semantic Scholar and OpenAlex literature search, each falling back to the other when rate-limited. Adapted from Feynman's science database tool (MIT, `LICENSE-feynman`); `SEMANTIC_SCHOLAR_API_KEY` avoids the shared pool's rate limits |
 | `skills/nix/SKILL.md` | Nix/NixOS/Home Manager workflow guidance |
 | `skills/nix-search/SKILL.md` | Look up packages, command providers and options with `nh search` |

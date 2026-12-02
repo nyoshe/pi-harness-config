@@ -5,9 +5,12 @@
  * The change: a model's `meta.llamaswap.reasoning` and `.thinkingFormat` (from the router's
  * per-model `metadata`) set the model's `reasoning` flag and `compat.thinkingFormat`, so Pi needs
  * no per-model list of its own. Without them it falls back to the upstream id heuristic.
+ * A model whose metadata names a `provider` (e.g. the backend serving it) is registered under a
+ * Pi provider of that name instead, so model pickers that group by provider (Pi's own /model sorts
+ * by it) show one group per backend. All of them still talk to the one router.
  *
  * Settings: the `llama-swap` section of ~/.pi/agent/settings.json (url, provider, apiKey,
- * contextWindow, maxTokens, exclude), or the LLAMA_SWAP_* environment variables.
+ * contextWindow, maxTokens, exclude, groupProviders), or the LLAMA_SWAP_* environment variables.
  */
 
 import { readFileSync } from "node:fs";
@@ -20,7 +23,7 @@ interface LlamaSwapModel {
   architecture?: { input_modalities?: string[] };
   context_length?: number;
   // llama-swap puts a model's `metadata` block here.
-  meta?: { llamaswap?: { reasoning?: boolean; thinkingFormat?: string } };
+  meta?: { llamaswap?: { reasoning?: boolean; thinkingFormat?: string; provider?: string } };
 }
 
 interface ModelEntry {
@@ -88,11 +91,22 @@ export function modelFrom(m: LlamaSwapModel, defaults: ModelDefaults): ModelEntr
   };
 }
 
+/** The Pi provider the router assigns a model to (`metadata.provider`), if any. */
+export function groupOf(m: LlamaSwapModel): string | undefined {
+  const provider = m.meta?.llamaswap?.provider;
+  return typeof provider === "string" && provider.trim() !== "" ? provider.trim() : undefined;
+}
+
+export interface Discovered {
+  group: string | undefined;
+  model: ModelEntry;
+}
+
 export async function discover(
   url: string,
   defaults: ModelDefaults,
   signal?: AbortSignal,
-): Promise<ModelEntry[]> {
+): Promise<Discovered[]> {
   const response = await fetch(`${url}/models`, { signal });
   if (!response.ok) {
     throw new Error(`llama-swap: ${response.status} ${response.statusText}`);
@@ -100,7 +114,7 @@ export async function discover(
   const payload = (await response.json()) as { data: LlamaSwapModel[] };
   return (payload.data ?? [])
     .filter((m) => m.id && !defaults.exclude.test(m.id))
-    .map((m) => modelFrom(m, defaults));
+    .map((m) => ({ group: groupOf(m), model: modelFrom(m, defaults) }));
 }
 
 export interface LlamaSwapSettings {
@@ -110,6 +124,7 @@ export interface LlamaSwapSettings {
   contextWindow?: number;
   maxTokens?: number;
   exclude?: string;
+  groupProviders?: boolean;
 }
 
 /**
@@ -160,7 +175,17 @@ export function resolveConfig(
     : settings.exclude
       ? new RegExp(settings.exclude, "i")
       : DEFAULT_EXCLUDE;
-  return { url, providerId, apiKey, defaults: { contextWindow, maxTokens, exclude } };
+  // On unless turned off: models the router assigns a `provider` get a Pi provider of that name.
+  const groupProviders = env.LLAMA_SWAP_GROUP_PROVIDERS
+    ? !/^(0|false|no|off)$/i.test(env.LLAMA_SWAP_GROUP_PROVIDERS)
+    : settings.groupProviders !== false;
+  return {
+    url,
+    providerId,
+    apiKey,
+    groupProviders,
+    defaults: { contextWindow, maxTokens, exclude },
+  };
 }
 
 export function readConfig(
@@ -171,12 +196,12 @@ export function readConfig(
 }
 
 export default async function (pi: ExtensionAPI) {
-  const { url, providerId, apiKey, defaults } = readConfig();
+  const { url, providerId, apiKey, groupProviders, defaults } = readConfig();
   const baseUrl = `${url}/v1`;
 
-  let models: ModelEntry[] = [];
+  let found: Discovered[] = [];
   try {
-    models = await discover(baseUrl, defaults);
+    found = await discover(baseUrl, defaults);
   } catch (err) {
     // Don't block startup if llama-swap is down; pi will show empty provider.
     console.error(
@@ -185,15 +210,29 @@ export default async function (pi: ExtensionAPI) {
     );
   }
 
-  const register = () =>
-    pi.registerProvider(providerId, {
-      name: "llama-swap",
+  // Providers are registered once, at startup. A model whose group has no provider yet (a backend
+  // added to the router since, or every model when discovery failed) falls back to providerId
+  // until the next start.
+  const groups = new Set(
+    groupProviders
+      ? found.flatMap((d) => (d.group && d.group !== providerId ? [d.group] : []))
+      : [],
+  );
+  const providerOf = (d: Discovered) =>
+    d.group && groups.has(d.group) ? d.group : providerId;
+
+  const register = (id: string) => {
+    let models = found.filter((d) => providerOf(d) === id).map((d) => d.model);
+    pi.registerProvider(id, {
+      name: id,
       baseUrl,
       apiKey,
       api: "openai-completions",
       models,
       async refreshModels({ signal }: { signal?: AbortSignal }) {
-        const fresh = await discover(baseUrl, defaults, signal);
+        const fresh = (await discover(baseUrl, defaults, signal))
+          .filter((d) => providerOf(d) === id)
+          .map((d) => d.model);
         // Preserve the user's existing `reasoning` and `name` overrides per id,
         // so manual edits to the catalog aren't clobbered on refresh.
         const prior = new Map(models.map((m) => [m.id, m] as const));
@@ -206,6 +245,8 @@ export default async function (pi: ExtensionAPI) {
         return models;
       },
     });
+  };
 
-  register();
+  register(providerId);
+  for (const group of groups) register(group);
 }
