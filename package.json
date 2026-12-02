@@ -19,7 +19,9 @@
       "./node_modules/pi-async/extensions/index.ts",
       "./node_modules/pi-lens/dist/index.js",
       "./node_modules/@timmyjl12/pi-model-picker/index.ts",
-      "./node_modules/pi-context-view/src/index.ts"
+      "./node_modules/pi-context-view/src/index.ts",
+      "./node_modules/@getpipher/vision/extensions/vision.ts",
+      "./node_modules/@getpipher/vision/extensions/paste.ts"
     ],
     "skills": [
       "./skills",
@@ -33,6 +35,7 @@
     }
   },
   "dependencies": {
+    "@getpipher/vision": "0.5.3",
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@timmyjl12/pi-model-picker": "0.2.2",
     "@tintinweb/pi-subagents": "0.26.3",
@@ -46,6 +49,7 @@
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
+    "@getpipher/vision",
     "@juicesharp/rpiv-ask-user-question",
     "@timmyjl12/pi-model-picker",
     "@tintinweb/pi-subagents",

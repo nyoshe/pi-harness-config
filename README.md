@@ -20,6 +20,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `pi-agent-browser-native` (native `agent_browser` tool for browser automation; it shells out to a separate
 `agent-browser` CLI that must be on `PATH` — see *Browser* below),
 `pi-context-view` (`/context` panel: context usage and the hidden parts of each request: base prompt, tool definitions and extension injections),
+`@getpipher/vision` (`describe_image` tool and image paste handling: images go to a multimodal model natively, and a text-only model gets a description from a separate vision model, set with `/vision`; the vision model must be in `~/.pi/agent/models.json` with `"input": ["text", "image"]`),
 `pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only),
 `pi-lens` (real-time code feedback: LSP diagnostics, linters, formatters, type checks and ast-grep structural analysis after edits; its `ast-grep` CLI binary is a generic-Linux executable and needs `nix-ld` or a patched binary on NixOS, the in-process `@ast-grep/napi` works),
 `@timmyjl12/pi-model-picker` (`/models`, `/model-picker`, `ctrl+/` or `ctrl+shift+m`: tabbed model picker that drills down by provider, which with the llama-swap extension's per-backend providers means by backend; favorites and recents go in `~/.pi/agent/model-picker.json`),
