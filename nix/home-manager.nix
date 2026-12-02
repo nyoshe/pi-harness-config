@@ -14,10 +14,6 @@ let
   bundledPackages = lib.attrNames (
     (builtins.fromJSON (builtins.readFile (inputs.self + "/package.json"))).dependencies or { }
   );
-
-  # graphify (PyPI `graphifyy`) is installed with uv against Nix's Python, since uv's own
-  # downloaded interpreters cannot run on NixOS. Pinned: bump only after review.
-  graphifyVersion = "0.9.107";
 in
 {
   options.programs.pi.harness = {
@@ -103,10 +99,9 @@ in
         # browser backend is the consumer's to provide (AGENT_BROWSER_ENGINE and
         # AGENT_BROWSER_EXECUTABLE_PATH), since it comes from the OS, not from this package.
         pkgs.agent-browser
+        # The CLI behind @bopstack/pi-codegraph's codegraph tool; it spawns `codegraph` from PATH.
+        pkgs.codegraph
       ];
-
-      # Where `uv tool install` puts the graphify CLI.
-      sessionPath = [ "$HOME/.local/bin" ];
     };
 
     home.file.".pi/agent/APPEND_SYSTEM.md".source =
@@ -158,16 +153,6 @@ in
       ${lib.getExe pkgs.jq} '.workflowToolExposure = "deferred" | .toolDescriptionMode = "compact"' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
-    '';
-
-    # Install the graphify CLI that @gaodes/pi-graphify wraps (it finds it through the `graphify`
-    # script's shebang). Upstream's own Pi skill is deliberately not installed: the package's
-    # /graphify command and tools replace it. Needs network on first run; a failure only warns so
-    # activation still succeeds.
-    home.activation.piHarnessGraphify = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      export UV_PYTHON_DOWNLOADS=never UV_PYTHON=${lib.getExe pkgs.python3}
-      ${lib.getExe pkgs.uv} tool install --quiet "graphifyy==${graphifyVersion}" \
-        || echo "warning: graphify install failed; rerun home-manager switch with network" >&2
     '';
   };
 }

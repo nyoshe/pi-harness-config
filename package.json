@@ -22,8 +22,8 @@
       "./node_modules/pi-context-view/src/index.ts",
       "./node_modules/@getpipher/vision/extensions/vision.ts",
       "./node_modules/@getpipher/vision/extensions/paste.ts",
-      "./node_modules/@gaodes/pi-graphify/src/tools/index.ts",
-      "./node_modules/@gaodes/pi-graphify/src/commands/index.ts"
+      "./node_modules/@bopstack/pi-codegraph/src/index.ts",
+      "./node_modules/pi-mcp-adapter/index.ts"
     ],
     "skills": [
       "./skills",
@@ -37,7 +37,7 @@
     }
   },
   "dependencies": {
-    "@gaodes/pi-graphify": "0.2.2",
+    "@bopstack/pi-codegraph": "0.2.0",
     "@getpipher/vision": "0.5.3",
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@timmyjl12/pi-model-picker": "0.2.2",
@@ -46,13 +46,14 @@
     "pi-async": "0.5.4",
     "pi-context-view": "0.9.0",
     "pi-lens": "4.5.3",
+    "pi-mcp-adapter": "7.0.1",
     "pi-next-prompt": "0.1.4",
     "pi-open-tui": "0.4.7",
     "pi-simplify": "0.2.3",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
-    "@gaodes/pi-graphify",
+    "@bopstack/pi-codegraph",
     "@getpipher/vision",
     "@juicesharp/rpiv-ask-user-question",
     "@timmyjl12/pi-model-picker",
@@ -61,6 +62,7 @@
     "pi-async",
     "pi-context-view",
     "pi-lens",
+    "pi-mcp-adapter",
     "pi-next-prompt",
     "pi-open-tui",
     "pi-simplify",

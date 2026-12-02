@@ -21,7 +21,8 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `agent-browser` CLI that must be on `PATH` — see *Browser* below),
 `pi-context-view` (`/context` panel: context usage and the hidden parts of each request: base prompt, tool definitions and extension injections),
 `@getpipher/vision` (`describe_image` tool and image paste handling: images go to a multimodal model natively, and a text-only model gets a description from a separate vision model, set with `/vision`; the vision model must be in `~/.pi/agent/models.json` with `"input": ["text", "image"]`),
-`@gaodes/pi-graphify` (`/graphify` command with subcommand autocomplete, and `graphify_*` tools for building, querying and updating a code knowledge graph; it wraps the `graphify` CLI, which the Home Manager module installs with uv, and the upstream graphify Pi skill is deliberately not installed),
+`@bopstack/pi-codegraph` (one `codegraph` tool for exploring an indexed codebase: symbols, callers and callees, impact and affected tests; it spawns the `codegraph` CLI, which the Home Manager module puts on `PATH`, and each project needs a one-time `codegraph init`),
+`pi-mcp-adapter` (MCP client: a `mcp` proxy tool and `/mcp` panel; servers come from `~/.config/mcp/mcp.json` or a project `.mcp.json`, and start lazily),
 `pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only),
 `pi-lens` (real-time code feedback: LSP diagnostics, linters, formatters, type checks and ast-grep structural analysis after edits; its `ast-grep` CLI binary is a generic-Linux executable and needs `nix-ld` or a patched binary on NixOS, the in-process `@ast-grep/napi` works),
 `@timmyjl12/pi-model-picker` (`/models`, `/model-picker`, `ctrl+/` or `ctrl+shift+m`: tabbed model picker that drills down by provider, which with the llama-swap extension's per-backend providers means by backend; favorites and recents go in `~/.pi/agent/model-picker.json`),
@@ -56,7 +57,7 @@ this store's Node 24.22.2.
 `homeManagerModules.default` adds the package to `~/.pi/agent/settings.json`
 (`programs.pi.harness.enable`). It also sets up what the harness needs around Pi: newer pi and
 agent-browser overlays, language servers, `uv`, `agent-browser` (the browser backend is
-the consumer's), the graphify install, `defaultTools` (`+tool_search`) and `subagents.json` (deferred
+the consumer's), `codegraph`, `defaultTools` (`+tool_search`) and `subagents.json` (deferred
 `SubagentWorkflow`, compact `Agent` description). `programs.pi.harness.devPath` points Pi at a
 working copy instead of the pinned store package, so edits apply on `/reload`. `programs.pi.harness.excludedExtensions` lists extensions from
 `extensions/` (names without `.ts`) that Pi should skip, using Pi's package filter; the files stay in
