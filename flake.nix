@@ -27,7 +27,7 @@
             inherit (builtins.fromJSON (builtins.readFile ./package.json)) version;
 
             src = ./.;
-            npmDepsHash = "sha256-UKa9TNda/UFo0TsoheG0BTNa6rVwhgcxQdKDUG+BznY=";
+            npmDepsHash = "sha256-jXlmnZeKTKmDdfI+Pv6gWiS+RpEaBOQInMQPmpERPc0=";
             npmInstallFlags = [ "--omit=peer" ];
             dontNpmBuild = true;
 
