@@ -14,6 +14,10 @@ let
   bundledPackages = lib.attrNames (
     (builtins.fromJSON (builtins.readFile (inputs.self + "/package.json"))).dependencies or { }
   );
+
+  # graphify (PyPI `graphifyy`) is installed with uv against Nix's Python, since uv's own
+  # downloaded interpreters cannot run on NixOS. Pinned: bump only after review.
+  graphifyVersion = "0.9.107";
 in
 {
   options.programs.pi.harness = {
@@ -24,6 +28,21 @@ in
       default = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultText = lib.literalExpression "pi-harness-config.packages.\${system}.default";
       description = "The harness package. Pi loads it from this store path, pinned by the flake lock.";
+    };
+
+    devPath = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/home/me/Code/pi-harness-config";
+      description = ''
+        A working copy of this repo for Pi to load instead of the pinned store package, so edits to
+        extensions, skills, agents and system/append.md take effect on Pi's `/reload` (or next
+        start) without a commit, flake bump or Home Manager switch. It needs `node_modules`
+        (`npm install --omit=peer` in the checkout), and its directory name must contain
+        `pi-harness-config` so that switching back drops its settings.json entry. Null (the
+        default) uses the pinned store package. Changing this option takes one switch; a
+        wrapper's own `-e` guardrails keep loading from the store package.
+      '';
     };
 
     lspServers = lib.mkOption {
@@ -60,17 +79,41 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    assertions = map (e: {
+    assertions = [
+      {
+        assertion = cfg.devPath == null || lib.hasInfix "pi-harness-config" cfg.devPath;
+        message = "programs.pi.harness.devPath must contain \"pi-harness-config\" so the activation script can tell its settings.json entry apart";
+      }
+    ]
+    ++ map (e: {
       assertion = builtins.pathExists (inputs.self + "/extensions/${e}.ts");
       message = "programs.pi.harness.excludedExtensions: there is no extensions/${e}.ts in pi-harness-config";
     }) cfg.excludedExtensions;
 
-    home.packages = cfg.lspServers;
+    # Newer pi and agent-browser than nixpkgs has; pi-agent-browser-native needs them.
+    nixpkgs.overlays = [ (import ./overlay.nix) ];
 
     # Link system/append.md into Pi's agent dir so it lives in Pi's base system prompt
     # rather than a per-run before_agent_start override (which gets cleared before
     # agent_settled and busts the KV cache for post-turn extensions like next-prompt).
-    home.file.".pi/agent/APPEND_SYSTEM.md".source = "${cfg.package}/system/append.md";
+    home = {
+      packages = cfg.lspServers ++ [
+        pkgs.uv
+        # The CLI behind pi-agent-browser-native's agent_browser tool; it must be on PATH. The
+        # browser backend is the consumer's to provide (AGENT_BROWSER_ENGINE and
+        # AGENT_BROWSER_EXECUTABLE_PATH), since it comes from the OS, not from this package.
+        pkgs.agent-browser
+      ];
+
+      # Where `uv tool install` puts the graphify CLI.
+      sessionPath = [ "$HOME/.local/bin" ];
+    };
+
+    home.file.".pi/agent/APPEND_SYSTEM.md".source =
+      if cfg.devPath == null then
+        "${cfg.package}/system/append.md"
+      else
+        config.lib.file.mkOutOfStoreSymlink "${cfg.devPath}/system/append.md";
 
     # settings.json is Pi-owned (it also holds model and thinking choices), so merge
     # instead of replacing the file. This module owns every extension entry in it: older git:,
@@ -84,7 +127,7 @@ in
       [ -s "$settings" ] || echo '{}' > "$settings"
       tmp="$(mktemp)"
       ${lib.getExe pkgs.jq} \
-        --arg pkg ${lib.escapeShellArg "${cfg.package}"} \
+        --arg pkg ${lib.escapeShellArg (if cfg.devPath == null then "${cfg.package}" else cfg.devPath)} \
         --argjson bundled ${lib.escapeShellArg (builtins.toJSON bundledPackages)} \
         --argjson excluded ${
           lib.escapeShellArg (
@@ -115,6 +158,18 @@ in
       ${lib.getExe pkgs.jq} '.workflowToolExposure = "deferred" | .toolDescriptionMode = "compact"' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
+    '';
+
+    # Install the graphify CLI, then its Pi skill (written to ~/.pi/agent/skills/graphify).
+    # Needs network on first run; a failure only warns so activation still succeeds.
+    home.activation.piHarnessGraphify = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      export UV_PYTHON_DOWNLOADS=never UV_PYTHON=${lib.getExe pkgs.python3}
+      if ${lib.getExe pkgs.uv} tool install --quiet "graphifyy==${graphifyVersion}" \
+        && "$HOME/.local/bin/graphify" install --platform pi >/dev/null; then
+        :
+      else
+        echo "warning: graphify install failed; rerun home-manager switch with network" >&2
+      fi
     '';
   };
 }

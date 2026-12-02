@@ -52,7 +52,11 @@ this store's Node 24.22.2.
 ## Home Manager module
 
 `homeManagerModules.default` adds the package to `~/.pi/agent/settings.json`
-(`programs.pi.harness.enable`). `programs.pi.harness.excludedExtensions` lists extensions from
+(`programs.pi.harness.enable`). It also sets up what the harness needs around Pi: newer pi and
+agent-browser overlays, language servers, `uv`, `agent-browser` (the browser backend is
+the consumer's), the graphify install, `defaultTools` (`+tool_search`) and `subagents.json` (deferred
+`SubagentWorkflow`, compact `Agent` description). `programs.pi.harness.devPath` points Pi at a
+working copy instead of the pinned store package, so edits apply on `/reload`. `programs.pi.harness.excludedExtensions` lists extensions from
 `extensions/` (names without `.ts`) that Pi should skip, using Pi's package filter; the files stay in
 the store. Whether the guards below are loaded, and how they are enforced, is up to the consumer
 (the nixos config loads `protected-paths` itself so Pi cannot unload it).
