@@ -21,6 +21,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `agent-browser` CLI that must be on `PATH` — see *Browser* below),
 `pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only),
 `pi-lens` (real-time code feedback: LSP diagnostics, linters, formatters, type checks and ast-grep structural analysis after edits; its `ast-grep` CLI binary is a generic-Linux executable and needs `nix-ld` or a patched binary on NixOS, the in-process `@ast-grep/napi` works),
+`@timmyjl12/pi-model-picker` (`/models`, `/model-picker`, `ctrl+/` or `ctrl+shift+m`: tabbed model picker that drills down by provider, which with the llama-swap extension's per-backend providers means by backend; favorites and recents go in `~/.pi/agent/model-picker.json`),
 are pinned, bundled dependencies, so installing this package also provides them. Bump the version in
 `package.json` only after reviewing the release.
 `pi-open-tui` 0.4.x needs Pi >= 1.5.0 (0.3.14 was pinned while Pi was 1.1.0, where 0.4.x crashed the settings menu); it adds the code-block frames and copy buttons.
