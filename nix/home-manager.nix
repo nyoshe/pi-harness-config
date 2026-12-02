@@ -160,13 +160,19 @@ in
       rm -f "$tmp"
     '';
 
-    # Install the graphify CLI, then its Pi skill (written to ~/.pi/agent/skills/graphify).
+    # Install the graphify CLI, then its Pi skill (written to ~/.pi/agent/skills/graphify), and
+    # hide that skill from the model: its description matches any codebase question and its
+    # SKILL.md is ~12k tokens, so it is only available as an explicit /skill:graphify. The install
+    # rewrites SKILL.md every time, so the flag is re-applied after it.
     # Needs network on first run; a failure only warns so activation still succeeds.
     home.activation.piHarnessGraphify = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       export UV_PYTHON_DOWNLOADS=never UV_PYTHON=${lib.getExe pkgs.python3}
       if ${lib.getExe pkgs.uv} tool install --quiet "graphifyy==${graphifyVersion}" \
         && "$HOME/.local/bin/graphify" install --platform pi >/dev/null; then
-        :
+        skill="$HOME/.pi/agent/skills/graphify/SKILL.md"
+        if [ -f "$skill" ] && ! grep -q '^disable-model-invocation:' "$skill"; then
+          sed -i '0,/^name: graphify$/s//&\ndisable-model-invocation: true/' "$skill"
+        fi
       else
         echo "warning: graphify install failed; rerun home-manager switch with network" >&2
       fi
