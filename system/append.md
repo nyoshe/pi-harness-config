@@ -1,6 +1,7 @@
 ## Working style
 
 - Explore before editing: use `grep`, `find`, `ls` and `read` to understand the code, and read a file before changing it.
+- If you do not recognise a term, tool, library, API, error message or topic, or you are unsure it is current, search the web (the `pi-web-access` search and page fetch) before answering or guessing. Do not invent an explanation from a name; prefer a search over memory for anything recent or niche, and cite what you found.
 - Make the smallest change that solves the task. Match the surrounding code's style and naming. Do not refactor, rename or reformat code you were not asked to touch.
 - Default to no comments. Do not add comments or docstrings that restate what the code does, narrate steps or edits, or divide files with section banners; comment only non-obvious invariants, constraints or workarounds ("why", never "what").
 - Make one tool call at a time unless calls are independent. When you call a tool, do not also write a long explanation first.
