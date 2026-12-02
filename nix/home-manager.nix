@@ -93,11 +93,26 @@ in
         } \
         'def src: if type == "string" then . else (.source // "") end;
          def npmname: src | if startswith("npm:") then sub("^npm:"; "") | sub("@[^@/]*$"; "") else null end;
+         .defaultTools = ((.defaultTools // []) + ["+tool_search"] | unique) |
          .packages = (((.packages // []) | map(select(
              (src | test("pi-harness-config|pi-web-access|pi-llama-swap") | not)
              and (npmname as $n | $n == null or ($bundled | index($n)) == null)
            )))
            + [if ($excluded | length) == 0 then $pkg else {source: $pkg, extensions: $excluded} end])' \
+        "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
+      rm -f "$tmp"
+    '';
+
+    # Trim pi-subagents' tool-spec tokens: SubagentWorkflow's schema is ~6k, so keep it out until
+    # the model loads it through tool_search (pi ships that tool inactive; piHarnessPackage enables
+    # it via defaultTools), and use the compact Agent description (~75% smaller). Merged rather
+    # than written whole because pi-subagents' /agents settings menu edits this file too.
+    home.activation.piHarnessSubagents = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      settings="$HOME/.pi/agent/subagents.json"
+      run mkdir -p "$(dirname "$settings")"
+      [ -s "$settings" ] || echo '{}' > "$settings"
+      tmp="$(mktemp)"
+      ${lib.getExe pkgs.jq} '.workflowToolExposure = "deferred" | .toolDescriptionMode = "compact"' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
     '';
