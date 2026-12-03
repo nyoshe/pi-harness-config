@@ -14,7 +14,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 
 `pi-web-access` (web search and page fetch), `pi-open-tui` (TUI polish; fullscreen code blocks get a frame and a copy button),
 `@juicesharp/rpiv-ask-user-question` (structured question dialog, replaces the old `question` tool),
-`@tintinweb/pi-subagents` (subagents: parallel background agents, live widget, custom agent types, workflows),
+`pi-subagents` (one `subagent` tool for delegation: builtin `scout`, `worker`, `reviewer`, `oracle` and other agents, background runs, FleetView, scripted workflows, and prompt shortcuts such as `/parallel-review` and `/review-loop`),
 `pi-simplify` (`/simplify` reviews recently changed code for clarity and maintainability),
 `pi-next-prompt` (ghost-text next-prompt suggestion after each reply, accepted with Tab or →; asks the session model, no settings),
 `pi-agent-browser-native` (native `agent_browser` tool for browser automation; it shells out to a separate

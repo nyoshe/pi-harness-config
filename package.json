@@ -13,7 +13,7 @@
       "./node_modules/pi-open-tui/extensions/open-tui/index.ts",
       "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
       "./node_modules/pi-next-prompt/extensions/next-prompt.ts",
-      "./node_modules/@tintinweb/pi-subagents/src/index.ts",
+      "./node_modules/pi-subagents/bundle/index.js",
       "./node_modules/pi-simplify/dist/index.js",
       "./node_modules/pi-agent-browser-native/dist/extensions/agent-browser/index.js",
       "./node_modules/pi-async/extensions/index.ts",
@@ -28,8 +28,11 @@
     ],
     "skills": [
       "./skills",
-      "./node_modules/@tintinweb/pi-subagents/skills",
+      "./node_modules/pi-subagents/skills",
       "./node_modules/pi-lens/skills"
+    ],
+    "prompts": [
+      "./node_modules/pi-subagents/prompts"
     ],
     "subagents": {
       "agents": [
@@ -42,7 +45,6 @@
     "@getpipher/vision": "0.5.3",
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@timmyjl12/pi-model-picker": "0.2.2",
-    "@tintinweb/pi-subagents": "0.26.3",
     "pi-agent-browser-native": "0.9.47",
     "pi-async": "0.5.4",
     "pi-claude-bridge": "0.13.2",
@@ -52,6 +54,7 @@
     "pi-next-prompt": "0.1.4",
     "pi-open-tui": "0.4.7",
     "pi-simplify": "0.2.3",
+    "pi-subagents": "0.90.0",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
@@ -59,7 +62,6 @@
     "@getpipher/vision",
     "@juicesharp/rpiv-ask-user-question",
     "@timmyjl12/pi-model-picker",
-    "@tintinweb/pi-subagents",
     "pi-agent-browser-native",
     "pi-async",
     "pi-claude-bridge",
@@ -69,6 +71,7 @@
     "pi-next-prompt",
     "pi-open-tui",
     "pi-simplify",
+    "pi-subagents",
     "pi-web-access"
   ],
   "peerDependencies": {
