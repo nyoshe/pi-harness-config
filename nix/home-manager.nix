@@ -110,6 +110,8 @@ in
       else
         config.lib.file.mkOutOfStoreSymlink "${cfg.devPath}/system/append.md";
 
+    # Subagents run on claude-bridge/claude-haiku-5-5, which the bridge registers with a 1M window,
+    # and Haiku pricing steps up past 100k. A reserve of 920000 starts compaction above 80k, leaving headroom for one more turn before 100k.
     # settings.json is Pi-owned (it also holds model and thinking choices), so merge
     # instead of replacing the file. This module owns every extension entry in it: older git:,
     # npm: and store-path entries for this package, any `npm:` entry for a bundled package (with
@@ -132,11 +134,41 @@ in
         'def src: if type == "string" then . else (.source // "") end;
          def npmname: src | if startswith("npm:") then sub("^npm:"; "") | sub("@[^@/]*$"; "") else null end;
          .defaultTools = ((.defaultTools // []) + ["+tool_search"] | unique) |
+         .compaction.modelOverrides["claude-bridge/claude-haiku-5-5"].reserveTokens = 920000 |
          .packages = (((.packages // []) | map(select(
              (src | test("pi-harness-config|pi-web-access|pi-llama-swap") | not)
              and (npmname as $n | $n == null or ($bundled | index($n)) == null)
            )))
            + [if ($excluded | length) == 0 then $pkg else {source: $pkg, extensions: $excluded} end])' \
+        "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
+      rm -f "$tmp"
+    '';
+
+    # pi-claude-bridge's bundled Claude Code binary is a generic-Linux executable that does not run
+    # on NixOS, so point it at the `claude` in the user's profile. Merged rather than written whole
+    # because the file also holds the bridge's other provider options.
+    home.activation.piHarnessClaudeBridge = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      settings="$HOME/.pi/agent/claude-bridge.json"
+      run mkdir -p "$(dirname "$settings")"
+      [ -s "$settings" ] || echo '{}' > "$settings"
+      tmp="$(mktemp)"
+      ${lib.getExe pkgs.jq} \
+        --arg bin ${lib.escapeShellArg "${config.home.profileDirectory}/bin/claude"} \
+        '.provider.pathToClaudeCodeExecutable = $bin' \
+        "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
+      rm -f "$tmp"
+    '';
+
+    # pi-lens adds its findings to each request from a context hook without saving them, which makes
+    # pi-claude-bridge rewrite the whole prompt cache every turn. contextInjection.retain re-sends
+    # them unchanged in later requests, so the cache holds. The sandbox wrapper points pi-lens at
+    # this file with PI_LENS_CONFIG_PATH. Merged so other keys in it survive.
+    home.activation.piHarnessLensConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      settings="$HOME/.pi/pi-lens/config.json"
+      run mkdir -p "$(dirname "$settings")"
+      [ -s "$settings" ] || echo '{}' > "$settings"
+      tmp="$(mktemp)"
+      ${lib.getExe pkgs.jq} '.contextInjection.retain = true' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
     '';
