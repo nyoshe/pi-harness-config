@@ -2,7 +2,7 @@
 name: Plan
 description: "Software architect agent for designing implementation plans. Use this when you need to plan the implementation strategy for a task. Returns step-by-step plans, identifies critical files, and considers architectural trade-offs."
 tools: read, bash, grep, find, ls
-model: openrouter/baidu/ernie-5.5-flash-preview:free
+model: claude-bridge/claude-haiku-5-5
 prompt_mode: replace
 ---
 
