@@ -1,4 +1,10 @@
 {
-  "workflowToolExposure": "deferred",
-  "toolDescriptionMode": "compact"
+  "subagents": {
+    "defaultModel": "claude-bridge/claude-haiku-5-5",
+    "modelScope": {
+      "enforce": true,
+      "strict": true,
+      "allow": ["claude-bridge/claude-haiku-5-5"]
+    }
+  }
 }

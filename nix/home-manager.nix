@@ -174,13 +174,12 @@ in
       rm -f "$tmp"
     '';
 
-    # Trim pi-subagents' tool-spec tokens: SubagentWorkflow's schema is ~6k, so keep it out until
-    # the model loads it through tool_search (pi ships that tool inactive; piHarnessPackage enables
-    # it via defaultTools), and use the compact Agent description (~75% smaller). The values live in
-    # config/subagents.json and are merged over the existing file rather than replacing it, because
-    # pi-subagents' /agents settings menu edits it too.
+    # pi-subagents reads its options from the `subagents` key of settings.json. config/subagents.json
+    # restricts every subagent to claude-bridge/claude-haiku-5-5 (modelScope, strict, so per-run and
+    # inherited models are rejected too). It is merged over the existing settings.json, not replacing
+    # it, because Pi owns the rest of that file.
     home.activation.piHarnessSubagents = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      settings="$HOME/.pi/agent/subagents.json"
+      settings="$HOME/.pi/agent/settings.json"
       run mkdir -p "$(dirname "$settings")"
       [ -s "$settings" ] || echo '{}' > "$settings"
       tmp="$(mktemp)"

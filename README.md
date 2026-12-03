@@ -58,9 +58,9 @@ this store's Node 24.22.2.
 `homeManagerModules.default` adds the package to `~/.pi/agent/settings.json`
 (`programs.pi.harness.enable`). It also sets up what the harness needs around Pi: newer pi and
 agent-browser overlays, language servers, `uv`, `agent-browser` (the browser backend is
-the consumer's), `codegraph`, `defaultTools` (`+tool_search`) and `subagents.json` (deferred
-`SubagentWorkflow`, compact `Agent` description). Those settings live in `config/subagents.json`
-and `config/pi-lens.json` (pi-lens `contextInjection.retain`, written to `~/.pi/pi-lens/config.json`);
+the consumer's), `codegraph`, `defaultTools` (`+tool_search`) and the `subagents` settings (every subagent is restricted to
+`claude-bridge/claude-haiku-5-5`). Those settings live in `config/subagents.json`
+and `config/pi-lens.json` (pi-lens `contextInjection.retain`, written to `~/.pi/pi-lens/config.json`; `subagents.json` goes into `~/.pi/agent/settings.json`);
 each is merged over the existing file on every switch, so keys it names are reset and others are
 kept. It also points `claude-bridge.json` at the `claude` in the user's profile and sets a compaction
 threshold for `claude-bridge/claude-haiku-5-5`. `programs.pi.harness.devPath` points Pi at a
