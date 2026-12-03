@@ -160,29 +160,31 @@ in
     '';
 
     # pi-lens adds its findings to each request from a context hook without saving them, which makes
-    # pi-claude-bridge rewrite the whole prompt cache every turn. contextInjection.retain re-sends
-    # them unchanged in later requests, so the cache holds. The sandbox wrapper points pi-lens at
-    # this file with PI_LENS_CONFIG_PATH. Merged so other keys in it survive.
+    # pi-claude-bridge rewrite the whole prompt cache every turn. config/pi-lens.json sets
+    # contextInjection.retain, which re-sends them unchanged in later requests so the cache holds.
+    # The sandbox wrapper points pi-lens at ~/.pi/pi-lens/config.json with PI_LENS_CONFIG_PATH.
+    # The repo file is merged over the existing one so other keys in it survive.
     home.activation.piHarnessLensConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       settings="$HOME/.pi/pi-lens/config.json"
       run mkdir -p "$(dirname "$settings")"
       [ -s "$settings" ] || echo '{}' > "$settings"
       tmp="$(mktemp)"
-      ${lib.getExe pkgs.jq} '.contextInjection.retain = true' \
+      ${lib.getExe pkgs.jq} --slurpfile repo ${inputs.self + "/config/pi-lens.json"} '. * $repo[0]' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
     '';
 
     # Trim pi-subagents' tool-spec tokens: SubagentWorkflow's schema is ~6k, so keep it out until
     # the model loads it through tool_search (pi ships that tool inactive; piHarnessPackage enables
-    # it via defaultTools), and use the compact Agent description (~75% smaller). Merged rather
-    # than written whole because pi-subagents' /agents settings menu edits this file too.
+    # it via defaultTools), and use the compact Agent description (~75% smaller). The values live in
+    # config/subagents.json and are merged over the existing file rather than replacing it, because
+    # pi-subagents' /agents settings menu edits it too.
     home.activation.piHarnessSubagents = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       settings="$HOME/.pi/agent/subagents.json"
       run mkdir -p "$(dirname "$settings")"
       [ -s "$settings" ] || echo '{}' > "$settings"
       tmp="$(mktemp)"
-      ${lib.getExe pkgs.jq} '.workflowToolExposure = "deferred" | .toolDescriptionMode = "compact"' \
+      ${lib.getExe pkgs.jq} --slurpfile repo ${inputs.self + "/config/subagents.json"} '. * $repo[0]' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
     '';

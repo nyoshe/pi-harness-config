@@ -59,7 +59,11 @@ this store's Node 24.22.2.
 (`programs.pi.harness.enable`). It also sets up what the harness needs around Pi: newer pi and
 agent-browser overlays, language servers, `uv`, `agent-browser` (the browser backend is
 the consumer's), `codegraph`, `defaultTools` (`+tool_search`) and `subagents.json` (deferred
-`SubagentWorkflow`, compact `Agent` description). `programs.pi.harness.devPath` points Pi at a
+`SubagentWorkflow`, compact `Agent` description). Those settings live in `config/subagents.json`
+and `config/pi-lens.json` (pi-lens `contextInjection.retain`, written to `~/.pi/pi-lens/config.json`);
+each is merged over the existing file on every switch, so keys it names are reset and others are
+kept. It also points `claude-bridge.json` at the `claude` in the user's profile and sets a compaction
+threshold for `claude-bridge/claude-haiku-5-5`. `programs.pi.harness.devPath` points Pi at a
 working copy instead of the pinned store package, so edits apply on `/reload`. `programs.pi.harness.excludedExtensions` lists extensions from
 `extensions/` (names without `.ts`) that Pi should skip, using Pi's package filter; the files stay in
 the store. Whether the guards below are loaded, and how they are enforced, is up to the consumer
