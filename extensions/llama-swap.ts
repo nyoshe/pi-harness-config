@@ -5,6 +5,8 @@
  * The change: a model's `meta.llamaswap.reasoning` and `.thinkingFormat` (from the router's
  * per-model `metadata`) set the model's `reasoning` flag and `compat.thinkingFormat`, so Pi needs
  * no per-model list of its own. Without them it falls back to the upstream id heuristic.
+ * Its `.thinkingLevelMap` (Pi level -> the provider's effort value, null to hide the level) is
+ * passed on as the model's own, for a model whose chat template takes fewer efforts than Pi offers.
  * A model whose metadata names a `provider` (e.g. the backend serving it) is registered under a
  * Pi provider of that name instead, so model pickers that group by provider (Pi's own /model sorts
  * by it) show one group per backend. All of them still talk to the one router.
@@ -23,7 +25,14 @@ interface LlamaSwapModel {
   architecture?: { input_modalities?: string[] };
   context_length?: number;
   // llama-swap puts a model's `metadata` block here.
-  meta?: { llamaswap?: { reasoning?: boolean; thinkingFormat?: string; provider?: string } };
+  meta?: {
+    llamaswap?: {
+      reasoning?: boolean;
+      thinkingFormat?: string;
+      provider?: string;
+      thinkingLevelMap?: Record<string, string | null>;
+    };
+  };
 }
 
 interface ModelEntry {
@@ -31,6 +40,7 @@ interface ModelEntry {
   name: string;
   reasoning: boolean;
   compat?: { thinkingFormat: string };
+  thinkingLevelMap?: Record<string, string | null>;
   input: ["text"] | ["text", "image"];
   contextWindow: number;
   maxTokens: number;
@@ -65,6 +75,15 @@ export interface ModelDefaults {
   exclude: RegExp;
 }
 
+function isLevelMap(value: unknown): value is Record<string, string | null> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((v) => v === null || typeof v === "string")
+  );
+}
+
 export function modelFrom(m: LlamaSwapModel, defaults: ModelDefaults): ModelEntry {
   const modalities = m.architecture?.input_modalities ?? ["text"];
   const input: ["text"] | ["text", "image"] = modalities.includes("image")
@@ -84,6 +103,7 @@ export function modelFrom(m: LlamaSwapModel, defaults: ModelDefaults): ModelEntr
     ...(typeof meta?.thinkingFormat === "string"
       ? { compat: { thinkingFormat: meta.thinkingFormat } }
       : {}),
+    ...(isLevelMap(meta?.thinkingLevelMap) ? { thinkingLevelMap: meta.thinkingLevelMap } : {}),
     input,
     contextWindow,
     maxTokens: defaults.maxTokens,
