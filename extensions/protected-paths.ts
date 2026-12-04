@@ -28,8 +28,23 @@ export default function (pi: ExtensionAPI) {
 	pi.on("tool_call", async (event, ctx) => {
 		if (event.toolName !== "write" && event.toolName !== "edit") return undefined;
 
-		const path = event.input.path as string;
-		if (!protectedPaths.some((p) => path.includes(p))) return undefined;
+		// The built-in tools take `path`; pi-better-edit's edit takes `file`, and its text_ref items
+		// can name another `file`. Reading only `path` crashed the hook on every pi-better-edit call.
+		const input = event.input as {
+			path?: unknown;
+			file?: unknown;
+			file_path?: unknown;
+			edits?: Array<{ text_ref?: { file?: unknown } } | null>;
+		};
+		const candidates = [
+			input.path,
+			input.file,
+			input.file_path,
+			...(Array.isArray(input.edits) ? input.edits.map((edit) => edit?.text_ref?.file) : []),
+		].filter((value): value is string => typeof value === "string" && value.length > 0);
+
+		const path = candidates.find((candidate) => protectedPaths.some((p) => candidate.includes(p)));
+		if (path === undefined) return undefined;
 
 		if (ctx.hasUI) ctx.ui.notify(`Blocked write to protected path: ${path}`, "warning");
 		return { block: true, reason: `Path "${path}" is protected; ask the user to change it.` };
