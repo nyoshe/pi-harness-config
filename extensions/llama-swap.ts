@@ -5,6 +5,9 @@
  * The change: a model's `meta.llamaswap.reasoning` and `.thinkingFormat` (from the router's
  * per-model `metadata`) set the model's `reasoning` flag and `compat.thinkingFormat`, so Pi needs
  * no per-model list of its own. Without them it falls back to the upstream id heuristic.
+ * Its `.chatTemplateKwargs` (for `thinkingFormat: "chat-template"`: the kwargs Pi sends, with
+ * `{"$var": "thinking.effort"}` style values for Pi's own) is passed on the same way, so a model
+ * whose template steers effort through `chat_template_kwargs` gets the level Pi is set to.
  * Its `.thinkingLevelMap` (Pi level -> the provider's effort value, null to hide the level) is
  * passed on as the model's own, for a model whose chat template takes fewer efforts than Pi offers.
  * A model whose metadata names a `provider` (e.g. the backend serving it) is registered under a
@@ -31,6 +34,7 @@ interface LlamaSwapModel {
       thinkingFormat?: string;
       provider?: string;
       thinkingLevelMap?: Record<string, string | null>;
+      chatTemplateKwargs?: Record<string, unknown>;
     };
   };
 }
@@ -39,7 +43,7 @@ interface ModelEntry {
   id: string;
   name: string;
   reasoning: boolean;
-  compat?: { thinkingFormat: string };
+  compat?: { thinkingFormat: string; chatTemplateKwargs?: Record<string, unknown> };
   thinkingLevelMap?: Record<string, string | null>;
   input: ["text"] | ["text", "image"];
   contextWindow: number;
@@ -75,6 +79,10 @@ export interface ModelDefaults {
   exclude: RegExp;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function isLevelMap(value: unknown): value is Record<string, string | null> {
   return (
     typeof value === "object" &&
@@ -101,7 +109,14 @@ export function modelFrom(m: LlamaSwapModel, defaults: ModelDefaults): ModelEntr
     name: m.name ?? m.id,
     reasoning: typeof meta?.reasoning === "boolean" ? meta.reasoning : reasoningFromId(m.id),
     ...(typeof meta?.thinkingFormat === "string"
-      ? { compat: { thinkingFormat: meta.thinkingFormat } }
+      ? {
+          compat: {
+            thinkingFormat: meta.thinkingFormat,
+            ...(isRecord(meta.chatTemplateKwargs)
+              ? { chatTemplateKwargs: meta.chatTemplateKwargs }
+              : {}),
+          },
+        }
       : {}),
     ...(isLevelMap(meta?.thinkingLevelMap) ? { thinkingLevelMap: meta.thinkingLevelMap } : {}),
     input,
