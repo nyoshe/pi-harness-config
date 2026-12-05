@@ -16,7 +16,6 @@
       "./node_modules/pi-subagents/bundle/index.js",
       "./node_modules/pi-simplify/dist/index.js",
       "./node_modules/pi-agent-browser-native/dist/extensions/agent-browser/index.js",
-      "./node_modules/pi-async/extensions/index.ts",
       "./node_modules/pi-lens/dist/index.js",
       "./node_modules/@timmyjl12/pi-model-picker/index.ts",
       "./node_modules/pi-context-view/src/index.ts",
@@ -28,7 +27,9 @@
       "./node_modules/@narumitw/pi-plan-mode/dist/index.ts",
       "./node_modules/pi-better-background-tasks/src/index.ts",
       "./node_modules/pi-tidy/src/index.ts",
-      "./node_modules/pi-better-edit/dist/index.js"
+      "./node_modules/pi-better-edit/dist/index.js",
+      "./node_modules/pi-better-render/src/index.ts",
+      "./node_modules/pi-better-code-blocks/index.ts"
     ],
     "skills": [
       "./skills",
@@ -45,15 +46,17 @@
     }
   },
   "dependencies": {
+    "@aoshizuku/pi-bettertui": "0.1.2",
     "@bopstack/pi-codegraph": "0.2.0",
     "@getpipher/vision": "0.5.3",
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@narumitw/pi-plan-mode": "0.64.0",
     "@timmyjl12/pi-model-picker": "0.2.2",
     "pi-agent-browser-native": "0.9.47",
-    "pi-async": "0.5.4",
     "pi-better-background-tasks": "0.21.20",
+    "pi-better-code-blocks": "0.2.0",
     "pi-better-edit": "2.22.0",
+    "pi-better-render": "0.5.0",
     "pi-claude-bridge": "0.13.2",
     "pi-context-view": "0.9.0",
     "pi-lens": "4.5.3",
@@ -66,15 +69,17 @@
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
+    "@aoshizuku/pi-bettertui",
     "@bopstack/pi-codegraph",
     "@getpipher/vision",
     "@juicesharp/rpiv-ask-user-question",
     "@narumitw/pi-plan-mode",
     "@timmyjl12/pi-model-picker",
     "pi-agent-browser-native",
-    "pi-async",
     "pi-better-background-tasks",
+    "pi-better-code-blocks",
     "pi-better-edit",
+    "pi-better-render",
     "pi-claude-bridge",
     "pi-context-view",
     "pi-lens",

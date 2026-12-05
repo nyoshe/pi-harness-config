@@ -25,8 +25,7 @@ Personal [Pi](https://pi.dev) package: extensions and skills for the local-LLM c
 `pi-mcp-adapter` (MCP client: a `mcp` proxy tool and `/mcp` panel; servers come from `~/.config/mcp/mcp.json` or a project `.mcp.json`, and start lazily),
 `pi-claude-bridge` (Claude models as a `claude-bridge/...` provider through Claude Code and the Agent SDK, using your Claude subscription; run `claude auth login` first, pick the model with `/model`, and optional settings go in `~/.pi/agent/claude-bridge.json`; needs Pi >= 1.5.1),
 `@narumitw/pi-plan-mode` (`/plan`: read-only planning with a managed draft and questionnaires, a review of the finished plan, then implementation in the same session or a fresh one with the approved plan; needs Pi >= 0.80.6),
-`pi-async` (background and delayed shell commands: `async_run`/`async_logs`/`async_status`/`async_kill`, `/async` task panel; POSIX only),
-`pi-better-background-tasks` (durable background shell tasks: `bg_task_spawn`/`bg_task_list`/`bg_task_log`/`bg_task_status`/`bg_task_stop`/`bg_task_watch`, plus `bg_status`, `wait_for_operations` and a task ledger; overlaps `pi-async`),
+`pi-better-background-tasks` (durable background shell tasks: `bg_task_spawn`/`bg_task_list`/`bg_task_log`/`bg_task_status`/`bg_task_stop`/`bg_task_watch`, plus `bg_status`, `wait_for_operations` and a task ledger; `extensions/deferred-background-tasks.ts` starts these inactive and keeps one `background_tasks_enable` loader active, so their ~12k tokens of declarations are only paid once a task needs them),
 `pi-tidy` (tool folding: a reply's tool calls collapse to one clickable line, while failures, edit diffs and running jobs stay visible),
 `pi-better-edit` (hash-anchored `read`/`edit`/`undo` tools replacing the built-ins: every line carries a 4-character hash, stale or ambiguous anchors are rejected, undo persists across restarts; trial install),
 `pi-lens` (real-time code feedback: LSP diagnostics, linters, formatters, type checks and ast-grep structural analysis after edits; its `ast-grep` CLI binary is a generic-Linux executable and needs `nix-ld` or a patched binary on NixOS, the in-process `@ast-grep/napi` works),
@@ -64,7 +63,7 @@ this store's Node 24.22.2.
 agent-browser overlays, language servers, `uv`, `agent-browser` (the browser backend is
 the consumer's), `codegraph`, `defaultTools` (`+tool_search`) and the `subagents` settings (every subagent is restricted to
 `claude-bridge/claude-haiku-5-5`). Those settings live in `config/subagents.json`
-and `config/pi-lens.json` (pi-lens `contextInjection.retain`, written to `~/.pi/pi-lens/config.json`; `subagents.json` goes into `~/.pi/agent/settings.json`);
+and `config/pi-lens-global.json` (pi-lens `contextInjection.retain`, written to `~/.pi/pi-lens/config.json`; `subagents.json` goes into `~/.pi/agent/settings.json`);
 each is merged over the existing file on every switch, so keys it names are reset and others are
 kept. It also points `claude-bridge.json` at the `claude` in the user's profile and sets a compaction
 threshold for `claude-bridge/claude-haiku-5-5`. `programs.pi.harness.devPath` points Pi at a

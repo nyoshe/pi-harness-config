@@ -14,10 +14,48 @@ let
   bundledPackages = lib.attrNames (
     (builtins.fromJSON (builtins.readFile (inputs.self + "/package.json"))).dependencies or { }
   );
+
+  # The daemon behind pi-better-background-tasks, runnable on NixOS: the harness package carries its
+  # pinned server files (pi-server, see flake.nix); this gives them the node_modules they import.
+  # The harness package omits peer dependencies, which Pi provides, so typebox and the
+  # @earendil-works packages come from the Pi package (its version matches the one the artifact
+  # pins). yaml and smol-toml are pi-better-server's own nested copies. Node resolves imports from a
+  # file's real path, so the server files are copied here rather than linked.
+  serverRuntime =
+    let
+      pi = "${pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo";
+      modules = "${cfg.package}/node_modules";
+    in
+    pkgs.runCommand "pi-harness-server-runtime" { } ''
+      mkdir -p $out/node_modules/@earendil-works $out/server
+      cp -r --no-preserve=mode ${cfg.package}/pi-server/. $out/server/
+      ln -s ../node_modules $out/server/node_modules
+      for p in proper-lockfile shell-quote semver tsx; do ln -s ${modules}/$p $out/node_modules/$p; done
+      for p in smol-toml yaml; do
+        ln -s ${modules}/pi-better-server/node_modules/$p $out/node_modules/$p
+      done
+      ln -s ${pi}/node_modules/typebox $out/node_modules/typebox
+      for p in pi-ai pi-tui pi-agent-core; do
+        ln -s ${pi}/node_modules/@earendil-works/$p $out/node_modules/@earendil-works/$p
+      done
+      ln -s ${pi} $out/node_modules/@earendil-works/pi-coding-agent
+    '';
 in
 {
   options.programs.pi.harness = {
     enable = lib.mkEnableOption "the Pi harness config package in Pi's settings.json";
+
+    serverRuntime = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      internal = true;
+      default = serverRuntime;
+      description = ''
+        The background-task daemon's server files with their node_modules (`server/src/cli.ts`). The
+        sandboxed `pi` wrapper passes it to the patched client as PI_NIX_SERVER_ENTRY, with
+        PI_NIX_NODE set to a Nix Node.
+      '';
+    };
 
     package = lib.mkOption {
       type = lib.types.package;
@@ -160,7 +198,7 @@ in
     '';
 
     # pi-lens adds its findings to each request from a context hook without saving them, which makes
-    # pi-claude-bridge rewrite the whole prompt cache every turn. config/pi-lens.json sets
+    # pi-claude-bridge rewrite the whole prompt cache every turn. config/pi-lens-global.json sets
     # contextInjection.retain, which re-sends them unchanged in later requests so the cache holds.
     # The sandbox wrapper points pi-lens at ~/.pi/pi-lens/config.json with PI_LENS_CONFIG_PATH.
     # The repo file is merged over the existing one so other keys in it survive.
@@ -169,7 +207,7 @@ in
       run mkdir -p "$(dirname "$settings")"
       [ -s "$settings" ] || echo '{}' > "$settings"
       tmp="$(mktemp)"
-      ${lib.getExe pkgs.jq} --slurpfile repo ${inputs.self + "/config/pi-lens.json"} '. * $repo[0]' \
+      ${lib.getExe pkgs.jq} --slurpfile repo ${inputs.self + "/config/pi-lens-global.json"} '. * $repo[0]' \
         "$settings" > "$tmp" && run install -m 644 "$tmp" "$settings"
       rm -f "$tmp"
     '';
