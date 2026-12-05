@@ -38,18 +38,14 @@
 
               # pi-better-background-tasks runs a daemon from a pinned runtime that its installer
               # downloads (a generic-Linux Node, unpacked with /usr/bin/tar). Neither works on
-              # NixOS, so unpack the pinned server files here and run them with Nix's Node: the
+              # NixOS, so unpack the pinned server files here and run them with Nix's Node. The
               # client is patched to spawn $PI_NIX_NODE on $PI_NIX_SERVER_ENTRY instead of staging
               # a download, and not to insist on the pinned Node version (the daemon reports Nix's).
-              # The Home Manager module adds the node_modules the daemon needs (serverRuntime) and the
-              # pi wrapper sets both variables. replace-fail makes a version bump that moves
-              # these lines fail the build instead of silently reverting to the broken installer.
+              # The patch script is also the checkout's postinstall, for programs.pi.harness.devPath.
+              # The Home Manager module adds the node_modules the daemon needs (serverRuntime) and
+              # the pi wrapper sets both variables.
               node nix/extract-server-runtime.mjs $out/node_modules $out/pi-server
-              client=$out/node_modules/pi-better-background-tasks/runtime-client/src/runtime/client.mjs
-              substituteInPlace "$client" \
-                --replace-fail ' || data.nodeVersion !== artifact.build.nodeVersion' "" \
-                --replace-fail 'runtime = await stageLocalRuntime(' \
-                  'runtime = process.env.PI_NIX_SERVER_ENTRY ? { node: process.env.PI_NIX_NODE, entrypoint: process.env.PI_NIX_SERVER_ENTRY } : await stageLocalRuntime('
+              node nix/patch-background-tasks.mjs $out/node_modules
               runHook postInstall
             '';
           };
