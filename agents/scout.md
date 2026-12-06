@@ -3,6 +3,7 @@ name: scout
 model: claude-bridge/claude-haiku-5-5
 description: Fast codebase recon that returns compressed context for handoff
 tools: read, grep, find, ls, bash, write, contact_supervisor
+acceptanceRole: read-only
 thinking: low
 systemPromptMode: replace
 inheritProjectContext: true

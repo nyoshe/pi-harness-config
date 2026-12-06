@@ -98,6 +98,6 @@
     "typebox": "*"
   },
   "scripts": {
-    "postinstall": "node nix/patch-background-tasks.mjs node_modules"
+    "postinstall": "node nix/patch-background-tasks.mjs node_modules && node nix/patch-next-prompt.mjs node_modules"
   }
 }

@@ -3,6 +3,7 @@ name: researcher
 model: claude-bridge/claude-haiku-5-5
 description: Autonomous web researcher — searches, evaluates, and synthesizes a focused research brief
 tools: read, write, web_search, fetch_content, get_search_content, source_check
+acceptanceRole: read-only
 thinking: medium
 systemPromptMode: replace
 inheritProjectContext: true
