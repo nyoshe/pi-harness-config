@@ -64,7 +64,6 @@
     "pi-open-tui": "0.4.7",
     "pi-simplify": "0.2.3",
     "pi-subagents": "0.90.0",
-    "pi-tidy": "0.13.1",
     "pi-web-access": "0.47.0"
   },
   "bundledDependencies": [
@@ -87,7 +86,6 @@
     "pi-open-tui",
     "pi-simplify",
     "pi-subagents",
-    "pi-tidy",
     "pi-web-access"
   ],
   "peerDependencies": {
