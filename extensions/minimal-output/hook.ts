@@ -1,4 +1,4 @@
-import { truncateToWidth, visibleWidth, type Component } from "@earendil-works/pi-tui";
+import { truncateToWidth, visibleWidth, wrapTextWithAnsi, type Component } from "@earendil-works/pi-tui";
 import { stripVTControlCharacters } from "node:util";
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { toolIdentity } from "./tool-identity.ts";
@@ -312,6 +312,31 @@ function foldsAway(message: FoldableMessage | undefined): boolean {
   if (message.content.some(part => part.text?.trim())) return false;
   const thinks = message.content.some(part => part.thinking?.trim());
   return !thinks || message.content.some(part => part.type === "toolCall");
+}
+
+// Local addition. Rows the expanded call drew above its own output, so mouse rows can be shifted
+// back onto the native rendering below.
+const thinkingRows = new WeakMap<ToolComponent, number>();
+
+// Local addition. An expanded call recovers the reasoning that produced it. That thinking lives on
+// the assistant row this extension folds away, so the first expanded call of a block draws it and
+// later ones stay quiet, keeping the block's indent so the call rows still line up underneath.
+function thinkingLines(component: ToolComponent, width: number, indent: number, theme?: Theme): string[] {
+  const siblings = toolParent(component)?.children ?? [];
+  const index = siblings.indexOf(component);
+  if (index < 0 || width <= indent + 3) return [];
+  let start = index - 1;
+  while (start >= 0 && typeof (siblings[start] as ToolComponent).toolCallId === "string") {
+    if ((siblings[start] as ToolComponent).expanded === true) return [];
+    start--;
+  }
+  if (start < 0) return [];
+  const thinking = siblings[start].lastMessage?.content
+    .flatMap(part => part.thinking?.trim() ? [part.thinking.trim()] : []).join("\n\n");
+  if (!thinking) return [];
+  const spaces = " ".repeat(indent);
+  return wrapTextWithAnsi(thinking, width - indent)
+    .map(line => `${spaces}${theme ? theme.italic(theme.fg("thinkingText", line)) : line}`);
 }
 
 const THINKING_FOLD = Symbol.for("pi-harness-config.minimal-output.thinking-fold");
@@ -747,10 +772,18 @@ export function installMinimalOutputHook(prototype: ToolPrototype, getTheme?: ()
         return current.enabled && !this.expanded ? "" : originals.getTextOutput.apply(this, args);
       },
       render(this: ToolComponent, width: number): string[] {
-        if (!current.enabled || this.expanded) return originals.render.call(this, width);
+        if (!current.enabled) return originals.render.call(this, width);
         const layout = layoutFor(this);
         const padding = layout?.anchor?.outputPad ?? 1;
         const indent = Number.isFinite(padding) ? Math.max(0, Math.floor(padding)) + 2 : 3;
+        if (this.expanded) {
+          // Local addition: an expanded call recovers the thinking that produced it.
+          const thinking = thinkingLines(this, width, indent, getTheme?.());
+          thinkingRows.set(this, thinking.length);
+          const lines = originals.render.call(this, width);
+          return thinking.length > 0 ? [...thinking, ...lines] : lines;
+        }
+        thinkingRows.delete(this);
         const group = groupFor(this, layout?.parent);
         if (!group) return highlight(this, compactCall(this, width, getTheme?.(), indent, animationTime(this, width, indent)), width);
         const open = group.open || group.expanded > 0;
@@ -802,7 +835,10 @@ export function installMinimalOutputHook(prototype: ToolPrototype, getTheme?: ()
         return { handled: true, render: true };
       }
       mouseHandling = true;
-      try { return originals.handleMouse?.call(this, event); }
+        const offset = thinkingRows.get(this) ?? 0;
+        // The recovered thinking rows sit above the call and take no clicks of their own.
+        if (offset > 0 && event.y < offset) return undefined;
+        try { return originals.handleMouse?.call(this, offset > 0 ? { ...event, y: event.y - offset } : event); }
       finally { mouseHandling = false; }
     };
     if (originals.handleMouse) prototype.handleMouse = mouseWrapper;
