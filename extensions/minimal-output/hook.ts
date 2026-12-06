@@ -1,7 +1,7 @@
 import { truncateToWidth, visibleWidth, type Component } from "@earendil-works/pi-tui";
 import { stripVTControlCharacters } from "node:util";
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { supportsToolShimmer, toolIdentity } from "./tool-identity.ts";
+import { toolIdentity } from "./tool-identity.ts";
 import { toolVisibility, type ViewportUI } from "./tool-visibility.ts";
 
 interface ToolUI extends ViewportUI {
@@ -232,6 +232,24 @@ function formatDuration(ms: number | undefined): string {
   return `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, "0")}s`;
 }
 
+// Local addition. Compact rows stop short of the terminal edge, and a row's state leads with a
+// glyph: truncating a long argument would otherwise hide a trailing "(running)" or "(failed)" tag.
+const ROW_WIDTH_RATIO = 0.8;
+const SPINNER_FRAME_MS = 120;
+const SPINNER_FRAMES = ["\u280b", "\u2819", "\u2839", "\u2838", "\u283c", "\u2834", "\u2826", "\u2827", "\u2807", "\u280f"];
+const SUCCESS_GLYPH = "\u2713";
+const FAILURE_GLYPH = "\u2717";
+const PENDING_GLYPH = "\u2026";
+
+type StatusTone = "accent" | "success" | "error";
+function callStatus(failed: boolean, running: boolean, animationTime: number | undefined): { glyph: string; tone: StatusTone } {
+  if (failed) return { glyph: FAILURE_GLYPH, tone: "error" };
+  if (!running) return { glyph: SUCCESS_GLYPH, tone: "success" };
+  // No repaint clock means no animation to show, so the row keeps a static marker.
+  return { glyph: animationTime === undefined ? PENDING_GLYPH
+    : SPINNER_FRAMES[Math.floor(animationTime / SPINNER_FRAME_MS) % SPINNER_FRAMES.length], tone: "accent" };
+}
+
 function compactCall(component: ToolComponent, width: number, theme?: Theme, indent = 3, animationTime?: number): string[] {
   if (width <= 0) return [];
   const snapshot = compactCallSnapshot(component, width);
@@ -246,15 +264,19 @@ function compactCall(component: ToolComponent, width: number, theme?: Theme, ind
   const label = component.toolName === "bash" ? "Shell"
     : component.toolName.replace(/_/g, " ").replace(/^./, letter => letter.toUpperCase());
   const took = running ? "" : formatDuration(snapshot.durationMs);
-  const suffix = (failed ? " (failed)" : running ? " (running)" : "") + (took ? ` \u00b7 ${took}` : "");
+  const suffix = took ? ` \u00b7 ${took}` : "";
   const icon = TOOL_ICONS[component.toolName] ?? "\u25c7";
-  const title = ` ${icon} ${label}`;
+  const title = `${icon} ${label}`;
+  const status = callStatus(failed, running, animationTime);
+  const limit = Math.max(1, Math.floor(width * ROW_WIDTH_RATIO));
+  const spaces = Math.min(indent, Math.max(0, width - 1));
   const visibleDetail = animationTime === undefined ? detail : truncateToWidth(detail,
-    Math.max(0, width - Math.min(indent, Math.max(0, width - 1)) - visibleWidth(title) - 2));
+    Math.max(0, limit - spaces - visibleWidth(title) - visibleWidth(status.glyph) - 2));
+  const statusText = theme ? theme.fg(status.tone, status.glyph) : status.glyph;
   const styled = theme
-    ? ` ${toolIdentity(icon, label, failed ? "error" : running ? "accent" : "muted", theme, animationTime, visibleDetail)}${theme.fg(failed ? "error" : "dim", suffix)}`
-    : `${title}${detail ? `  ${detail}` : ""}${suffix}`;
-  const line = truncateToWidth(`${" ".repeat(Math.min(indent, Math.max(0, width - 1)))}${styled}`, width);
+    ? `${toolIdentity(icon, label, failed ? "error" : running ? "accent" : "muted", theme, animationTime, visibleDetail)}${theme.fg(failed ? "error" : "dim", suffix)}`
+    : `${title}${detail ? `  ${detail}` : ""}`;
+  const line = truncateToWidth(`${" ".repeat(spaces)}${statusText} ${styled}`, limit);
   if (animationTime === undefined) compactCallLines.set(component, { snapshot, theme, width, indent, line });
   return [line];
 }
@@ -422,10 +444,11 @@ export function installMinimalOutputHook(prototype: ToolPrototype, getTheme?: ()
       animationIdle = false;
       animated.clear();
     };
+    // Local addition: frames also advance the status spinner, so they no longer need shimmer support.
     const canAnimate = (component: ToolComponent) => {
       const theme = getTheme?.();
       return state!.enabled && state!.animationEnabled && component.ui.mode === "fullscreen"
-        && !!theme && supportsToolShimmer(theme)
+        && !!theme
         && !component.expanded && !component.result?.isError && (!component.result || component.isPartial)
         && !settled.has(component);
     };
