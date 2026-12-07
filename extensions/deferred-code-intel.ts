@@ -22,6 +22,8 @@ const enable = (pi: ExtensionAPI) =>
 	defineTool({
 		name: "code_intel_enable",
 		label: "Code Intelligence",
+		promptSnippet:
+			"Enable code-intelligence tools (`codegraph`, `lens_diagnostics`, `symbol_search`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`) for multi-file exploration",
 		description:
 			"Load the code-intelligence tools (`codegraph`, `lens_diagnostics`, `symbol_search`, `project_report`, " +
 			"`module_report`, `read_symbol`, `read_enclosing`, `effective_config`). Call this once when exploring a " +

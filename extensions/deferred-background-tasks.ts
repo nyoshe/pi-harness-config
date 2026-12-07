@@ -17,13 +17,16 @@ const enable = (pi: ExtensionAPI) =>
 	defineTool({
 		name: "background_tasks_enable",
 		label: "Background Tasks",
+		promptSnippet:
+			"Enable background-task tools (`bg_task_spawn`, `bg_task_spawn_batch`, `bg_task_status`, `bg_task_log`, `wait_for_operations`) before running slow commands (>few seconds) or parallel sweeps",
 		description:
-			"Load the background-task tools. Call this BEFORE running any shell command that may take more than a few " +
-			"seconds or must outlive this turn (builds, test suites, installs, downloads, dev servers, watchers, " +
-			"log tailing): the `bg_*` tools spawn it as a durable background task, list tasks, read logs, check " +
-			"status, wait for or watch them, and stop them. Call once; the tools are available on the next request.",
+			"Load the background-task tools. Call this BEFORE running any command that may take more than a few " +
+			"seconds, must outlive this turn, or benefits from overlapping work (builds, test suites, benchmarks, " +
+			"tuning/evaluation runs, parallel candidate sweeps, installs, dev servers, watchers): the `bg_*` tools " +
+			"spawn single or batched background tasks so you can investigate or prototype alternatives while they " +
+			"run, then check status/logs. Call once; the tools are available on the next request.",
 		promptGuidelines: [
-			"Run anything that may take more than a few seconds (builds, test suites, installs, downloads, servers, watchers) as a background task, not with `bash`: call `background_tasks_enable` first if the `bg_*` tools are not loaded, then spawn it and wait on or read its log. Use `bash` only for quick commands.",
+			"Run commands that take more than a few seconds (builds, test suites, benchmarks, tuning/eval runs, installs, servers, watchers) in the background instead of blocking `bash`: call `background_tasks_enable` once, launch via `bg_task_spawn` or `bg_task_spawn_batch` (great for running parallel experiments or investigating alternative approaches while an eval/tuning run executes), and check results with `bg_task_status` / `bg_task_log`. Use `bash` only for quick commands.",
 		],
 		parameters: Type.Object({}),
 		async execute() {
@@ -33,7 +36,14 @@ const enable = (pi: ExtensionAPI) =>
 			}
 			pi.setActiveTools([...new Set([...pi.getActiveTools(), ...names])]);
 			return {
-				content: [{ type: "text" as const, text: `Loaded for the next request: ${names.join(", ")}` }],
+				content: [
+					{
+						type: "text" as const,
+						text:
+							`Loaded for the next request: ${names.join(", ")}. ` +
+							"Use `bg_task_spawn` (single) or `bg_task_spawn_batch` (parallel sweeps), continue investigating or prototyping alternatives while jobs run, and read results with `bg_task_status` / `bg_task_log` (`wait_for_operations` applies only to supervised `bg_task_spawn` jobs, not batch IDs).",
+					},
+				],
 				details: { names },
 			};
 		},
