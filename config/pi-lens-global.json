@@ -2,6 +2,9 @@
   "contextInjection": {
     "retain": true
   },
+  "readGuard": {
+    "enabled": false
+  },
   "ui": {
     "compactWidget": true
   }

@@ -199,9 +199,11 @@ in
 
     # pi-lens adds its findings to each request from a context hook without saving them, which makes
     # pi-claude-bridge rewrite the whole prompt cache every turn. config/pi-lens-global.json sets
-    # contextInjection.retain, which re-sends them unchanged in later requests so the cache holds.
-    # The same file sets ui.compactWidget, so the diagnostics widget opens as one summary line
-    # (languages plus error and warning totals) instead of stacking per-file rows and blocker detail.
+    # contextInjection.retain, which re-sends them unchanged in later requests so the cache holds,
+    # disables readGuard (pi-better-edit already enforces hash-anchor leases and uses `file` instead
+    # of `path`, which leaves pi-lens's stale-read guard permanently out of sync after a write), and
+    # sets ui.compactWidget so the diagnostics widget opens as one summary line instead of stacking
+    # per-file rows and blocker detail.
     # The sandbox wrapper points pi-lens at ~/.pi/pi-lens/config.json with PI_LENS_CONFIG_PATH.
     # The repo file is merged over the existing one so other keys in it survive.
     home.activation.piHarnessLensConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

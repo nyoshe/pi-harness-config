@@ -34,7 +34,7 @@
             installPhase = ''
               runHook preInstall
               mkdir -p $out
-              cp -r package.json agents extensions skills system node_modules $out/
+              cp -r package.json agents config extensions skills system node_modules $out/
 
               # pi-better-background-tasks runs a daemon from a pinned runtime that its installer
               # downloads (a generic-Linux Node, unpacked with /usr/bin/tar). Neither works on
@@ -47,6 +47,7 @@
               node nix/extract-server-runtime.mjs $out/node_modules $out/pi-server
               node nix/patch-background-tasks.mjs $out/node_modules
               node nix/patch-next-prompt.mjs $out/node_modules
+              node nix/patch-better-edit-aliases.mjs $out/node_modules/pi-better-edit
               runHook postInstall
             '';
           };
