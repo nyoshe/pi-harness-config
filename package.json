@@ -95,6 +95,6 @@
     "typebox": "*"
   },
   "scripts": {
-    "postinstall": "node nix/patch-background-tasks.mjs node_modules && node nix/patch-next-prompt.mjs node_modules && node nix/patch-pilens-read-guard.mjs node_modules && (node nix/patch-better-edit-aliases.mjs || echo 'warning: pi-better-edit alias patch not applied')"
+    "postinstall": "node nix/patch-background-tasks.mjs node_modules && node nix/patch-next-prompt.mjs node_modules && node nix/patch-pilens-read-guard.mjs node_modules && node nix/patch-open-tui-timer.mjs node_modules && (node nix/patch-better-edit-aliases.mjs || echo 'warning: pi-better-edit alias patch not applied')"
   }
 }

@@ -47,6 +47,7 @@
               node nix/extract-server-runtime.mjs $out/node_modules $out/pi-server
               node nix/patch-background-tasks.mjs $out/node_modules
               node nix/patch-next-prompt.mjs $out/node_modules
+              node nix/patch-open-tui-timer.mjs $out/node_modules
               node nix/patch-better-edit-aliases.mjs $out/node_modules/pi-better-edit
               runHook postInstall
             '';
