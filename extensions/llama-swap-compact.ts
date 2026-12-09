@@ -224,14 +224,19 @@ export default function (pi: ExtensionAPI) {
 		publish(style("error", `${SPEED_GLYPH} compaction failed${tail}`), "failed");
 	});
 
-	// The result/failed line stays readable while idle and clears once the next agent
-	// run settles (overflow recovery retries the turn right after compaction; a manual
-	// /compact result clears after the next turn).
+	// The result/failed line stays readable while idle and clears when the next agent
+	// run starts. agent_settled alone is not enough: it fires at the *end* of a turn,
+	// so the line would linger through the whole next request. Overflow compaction
+	// publishes mid-run (after agent_start), so that case is cleared by agent_settled.
 	pi.on("agent_settled", () => {
 		if (compacting) return;
 		if (lastPublished !== undefined) publish(undefined);
 	});
 
+	pi.on("agent_start", () => {
+		if (compacting) return;
+		if (lastPublished !== undefined) publish(undefined);
+	});
 	pi.on("session_shutdown", () => {
 		compacting = false;
 		stopPolling();
