@@ -4,7 +4,8 @@
  * Stateless mirror of the bundled todo extension: todo state lives in that
  * tool's result details, so this extension only re-renders from the latest
  * tool_result and reconstructs from the session branch on start/tree change
- * (so branching stays correct). Hidden when the list is empty.
+ * (so branching stays correct). Hidden when the list is empty or every todo
+ * is done; reappears when a todo is added or un-done.
  */
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -25,7 +26,8 @@ export default function (pi: ExtensionAPI) {
 
 	const update = (ctx: ExtensionContext) => {
 		if (!ctx.hasUI) return;
-		if (todos.length === 0) {
+		// every() on an empty list is true, so this also covers the empty case
+		if (todos.every((t) => t.done)) {
 			ctx.ui.setWidget("todos", undefined);
 			return;
 		}
