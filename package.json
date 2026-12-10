@@ -25,7 +25,7 @@
       "./node_modules/pi-mcp-adapter/index.ts",
       "./node_modules/pi-claude-bridge/src/index.ts",
       "./node_modules/@narumitw/pi-plan-mode/dist/index.ts",
-      "./node_modules/pi-better-background-tasks/src/index.ts",
+      "./node_modules/pi-background/extensions/background.ts",
       "./node_modules/pi-better-edit/dist/index.js",
       "./node_modules/pi-better-render/src/index.ts",
       "./node_modules/pi-better-code-blocks/index.ts"
@@ -52,7 +52,7 @@
     "@narumitw/pi-plan-mode": "0.64.0",
     "@timmyjl12/pi-model-picker": "0.2.2",
     "pi-agent-browser-native": "0.9.47",
-    "pi-better-background-tasks": "0.21.20",
+    "pi-background": "0.4.11",
     "pi-better-code-blocks": "0.2.0",
     "pi-better-edit": "2.22.0",
     "pi-better-render": "0.5.0",
@@ -74,7 +74,7 @@
     "@narumitw/pi-plan-mode",
     "@timmyjl12/pi-model-picker",
     "pi-agent-browser-native",
-    "pi-better-background-tasks",
+    "pi-background",
     "pi-better-code-blocks",
     "pi-better-edit",
     "pi-better-render",
@@ -95,6 +95,6 @@
     "typebox": "*"
   },
   "scripts": {
-    "postinstall": "node nix/patch-background-tasks.mjs node_modules && node nix/patch-next-prompt.mjs node_modules && node nix/patch-pilens-read-guard.mjs node_modules && node nix/patch-open-tui-timer.mjs node_modules && (node nix/patch-better-edit-aliases.mjs || echo 'warning: pi-better-edit alias patch not applied')"
+    "postinstall": "node nix/patch-next-prompt.mjs node_modules && node nix/patch-pilens-read-guard.mjs node_modules && node nix/patch-open-tui-timer.mjs node_modules && (node nix/patch-better-edit-aliases.mjs || echo 'warning: pi-better-edit alias patch not applied')"
   }
 }

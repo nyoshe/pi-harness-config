@@ -16,7 +16,7 @@
 ## Harness: Pi
 
 - Configured by `pi-harness-config` (`~/Code/pi-harness-config`, registered in `~/.pi/agent/settings.json`). If `settings.json` points to the checkout (`devPath`), edits apply on `/reload`; otherwise they need a Nix rebuild.
-- Prefer `nix_eval`, `nix_build`, `nix_flake_check` and `nix_search` over raw `nix` in `bash`. Call `code_intel_enable` when you need `codegraph` or `pi-lens` symbol/LSP tools. For commands taking more than a few seconds (builds, tests, benchmarks, tuning/eval runs) or parallel candidate sweeps, call `background_tasks_enable` once and spawn them with `bg_*` instead of blocking `bash` or `&` so you can investigate or prototype other options while they run.
+- Prefer `nix_eval`, `nix_build`, `nix_flake_check` and `nix_search` over raw `nix` in `bash`. Call `code_intel_enable` when you need `codegraph` or `pi-lens` symbol/LSP tools. For commands taking more than a few seconds (builds, tests, benchmarks, tuning/eval runs) or parallel candidate sweeps, run them with `bg_run` (check with `bg_status`, stop with `bg_kill`) instead of blocking `bash` or `&` so you can investigate or prototype other options while they run.
 - `protected-paths` blocks `write`/`edit` on secrets, `.env`, `.git/`, `node_modules/`, `flake.lock`, `hardware-configuration.nix` and `.pi/agent/auth.json` (never bypass via `bash`). `git-checkpoint` snapshots each turn for `/fork`.
 - `subagent` (`scout`, `worker`, `reviewer`, `oracle`) runs on Claude Haiku 5.5 via `claude-bridge` (call with `action: "guide"` for usage).
 

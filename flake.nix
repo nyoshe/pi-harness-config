@@ -27,7 +27,7 @@
             inherit (builtins.fromJSON (builtins.readFile ./package.json)) version;
 
             src = ./.;
-            npmDepsHash = "sha256-zwDPXP3TTkll0LBDvGDbnGlgP+h6fnztS7h6HWqknRU=";
+            npmDepsHash = "sha256-s557pHLuXQFF7Nxo0fe7xIrqYMm/TJtEl4/aQTPCwCE=";
             npmInstallFlags = [ "--omit=peer" ];
             dontNpmBuild = true;
 
@@ -36,16 +36,6 @@
               mkdir -p $out
               cp -r package.json agents config extensions skills system node_modules $out/
 
-              # pi-better-background-tasks runs a daemon from a pinned runtime that its installer
-              # downloads (a generic-Linux Node, unpacked with /usr/bin/tar). Neither works on
-              # NixOS, so unpack the pinned server files here and run them with Nix's Node. The
-              # client is patched to spawn $PI_NIX_NODE on $PI_NIX_SERVER_ENTRY instead of staging
-              # a download, and not to insist on the pinned Node version (the daemon reports Nix's).
-              # The patch script is also the checkout's postinstall, for programs.pi.harness.devPath.
-              # The Home Manager module adds the node_modules the daemon needs (serverRuntime) and
-              # the pi wrapper sets both variables.
-              node nix/extract-server-runtime.mjs $out/node_modules $out/pi-server
-              node nix/patch-background-tasks.mjs $out/node_modules
               node nix/patch-next-prompt.mjs $out/node_modules
               node nix/patch-open-tui-timer.mjs $out/node_modules
               node nix/patch-better-edit-aliases.mjs $out/node_modules/pi-better-edit
